@@ -1,6 +1,6 @@
 import type * as Drawer from '@rinn7e/tea-cup-drawer'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as N from 'fp-ts/lib/number'
+import * as EqClass from 'fp-ts/Eq'
+import * as N from 'fp-ts/number'
 
 // The payload: a summary whose height is the drawer's compact snap point,
 // like a chat composer that grows with its text

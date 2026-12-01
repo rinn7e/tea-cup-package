@@ -1,7 +1,7 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as O from 'fp-ts/lib/Option'
-import { type Option } from 'fp-ts/lib/Option'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as O from 'fp-ts/Option'
+import { type Option } from 'fp-ts/Option'
+import * as S from 'fp-ts/string'
 
 // -----------------------------------------------------------------
 // RightSidebarParam

@@ -20,10 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import type * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import type * as IO from 'fp-ts/lib/IO'
-import { type IORef, newIORef } from 'fp-ts/lib/IORef'
-import * as RM from 'fp-ts/lib/ReadonlyMap'
-import * as S from 'fp-ts/lib/string'
+import type * as IO from 'fp-ts/IO'
+import { type IORef, newIORef } from 'fp-ts/IORef'
+import * as RM from 'fp-ts/ReadonlyMap'
+import * as S from 'fp-ts/string'
 
 // Where the user reads, per data source: the row at the top of the view
 // (`key`, the row covering its top edge) and its top, from the container's

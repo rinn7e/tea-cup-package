@@ -1,4 +1,4 @@
-import { Option, none, some } from 'fp-ts/lib/Option'
+import { Option, none, some } from 'fp-ts/Option'
 
 export class BoundedDeque<A> {
   public readonly maxSize: number

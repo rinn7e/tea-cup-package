@@ -1,5 +1,5 @@
-import { Either } from 'fp-ts/lib/Either'
-import { Option } from 'fp-ts/lib/Option'
+import { Either } from 'fp-ts/Either'
+import { Option } from 'fp-ts/Option'
 
 import { State } from '../model/state'
 import { alt, ctrl, meta, shift, short } from './keys'

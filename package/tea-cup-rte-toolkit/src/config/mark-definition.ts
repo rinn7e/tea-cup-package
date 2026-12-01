@@ -1,4 +1,4 @@
-import { none, some } from 'fp-ts/lib/Option'
+import { none, some } from 'fp-ts/Option'
 
 import * as Internal from '../internal/definitions'
 import { ElementNode } from '../model/html-node'

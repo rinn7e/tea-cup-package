@@ -24,13 +24,13 @@ import { type AppRouteUpdater } from '@rinn7e/tea-cup-prelude/type/app-route-upd
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import { type SortedUniqueArray } from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import type * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as A from 'fp-ts/lib/Array'
-import type * as EqClass from 'fp-ts/lib/Eq'
-import * as O from 'fp-ts/lib/Option'
-import { type Option } from 'fp-ts/lib/Option'
-import * as Ord from 'fp-ts/lib/Ord'
-import * as Set from 'fp-ts/lib/Set'
-import { pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import type * as EqClass from 'fp-ts/Eq'
+import * as O from 'fp-ts/Option'
+import { type Option } from 'fp-ts/Option'
+import * as Ord from 'fp-ts/Ord'
+import * as Set from 'fp-ts/Set'
+import { pipe } from 'fp-ts/function'
 
 import {
   type Edge,

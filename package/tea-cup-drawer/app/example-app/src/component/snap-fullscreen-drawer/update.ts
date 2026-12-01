@@ -1,5 +1,5 @@
 import * as Drawer from '@rinn7e/tea-cup-drawer'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import { type Cmd } from 'tea-cup-fp'
 
 import { bodyConfig } from '../../view/drawer-body'

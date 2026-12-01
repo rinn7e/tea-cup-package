@@ -25,9 +25,9 @@ SOFTWARE. */
  * Core type definitions for the TEA-Cup Router.
  * Provides type-safe models, configuration, route guards, and messages.
  */
-import type * as EqClass from 'fp-ts/lib/Eq'
-import * as Eq from 'fp-ts/lib/Eq'
-import * as B from 'fp-ts/lib/boolean'
+import type * as EqClass from 'fp-ts/Eq'
+import * as Eq from 'fp-ts/Eq'
+import * as B from 'fp-ts/boolean'
 import type { Cmd } from 'tea-cup-fp'
 
 /**

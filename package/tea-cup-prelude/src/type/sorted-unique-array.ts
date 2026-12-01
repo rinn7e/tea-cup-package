@@ -19,14 +19,14 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
-import * as A from 'fp-ts/lib/Array'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as O from 'fp-ts/lib/Option'
-import { type Option } from 'fp-ts/lib/Option'
-import type * as OrdClass from 'fp-ts/lib/Ord'
-import { type Predicate } from 'fp-ts/lib/Predicate'
-import { pipe } from 'fp-ts/lib/function'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import * as EqClass from 'fp-ts/Eq'
+import * as O from 'fp-ts/Option'
+import { type Option } from 'fp-ts/Option'
+import type * as OrdClass from 'fp-ts/Ord'
+import { type Predicate } from 'fp-ts/Predicate'
+import { pipe } from 'fp-ts/function'
+import * as S from 'fp-ts/string'
 
 import { sortAndRemoveDup } from '../common'
 

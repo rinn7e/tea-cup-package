@@ -22,9 +22,9 @@ SOFTWARE. */
 import { cn, exec, memoStrategy } from '@rinn7e/tea-cup-prelude'
 import * as ScrollContainerModel from '@rinn7e/tea-cup-scroll-container'
 import { ScrollContainer } from '@rinn7e/tea-cup-scroll-container/component'
-import * as A from 'fp-ts/lib/Array'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { type JSX } from 'react'
 
 import { loadingIcon } from './sub-component/loading-icon'

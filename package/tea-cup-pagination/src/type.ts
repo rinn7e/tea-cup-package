@@ -21,10 +21,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import * as RD from '@devexperts/remote-data-ts'
 import { EqAlways } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import * as EqClass from 'fp-ts/lib/Eq'
-import type * as TE from 'fp-ts/lib/TaskEither'
-import * as N from 'fp-ts/lib/number'
+import * as A from 'fp-ts/Array'
+import * as EqClass from 'fp-ts/Eq'
+import type * as TE from 'fp-ts/TaskEither'
+import * as N from 'fp-ts/number'
 import { type ReactNode } from 'react'
 import { type Dispatcher } from 'tea-cup-fp'
 

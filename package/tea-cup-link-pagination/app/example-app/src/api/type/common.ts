@@ -1,7 +1,7 @@
 import { NullableEq } from '@rinn7e/tea-cup-prelude'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 
 export type HttpError<T> = {
   statusCode: number

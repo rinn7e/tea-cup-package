@@ -1,6 +1,6 @@
 import * as TeaRouter from '@rinn7e/tea-cup-router'
 import { Link } from '@rinn7e/tea-cup-router/link/component'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import React from 'react'
 import type { Dispatcher } from 'tea-cup-fp'
 

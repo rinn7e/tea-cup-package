@@ -35,10 +35,10 @@ import {
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import { type SortedUniqueArray } from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as A from 'fp-ts/lib/Array'
-import * as E from 'fp-ts/lib/Either'
-import type * as TE from 'fp-ts/lib/TaskEither'
-import { identity, pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import * as E from 'fp-ts/Either'
+import type * as TE from 'fp-ts/TaskEither'
+import { identity, pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import {

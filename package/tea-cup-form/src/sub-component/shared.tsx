@@ -19,9 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
-import * as M from 'fp-ts/lib/Map'
-import { type Option } from 'fp-ts/lib/Option'
-import * as S from 'fp-ts/lib/string'
+import * as M from 'fp-ts/Map'
+import { type Option } from 'fp-ts/Option'
+import * as S from 'fp-ts/string'
 import React, { type JSX } from 'react'
 
 export const emptyEl = (): JSX.Element => <div></div>

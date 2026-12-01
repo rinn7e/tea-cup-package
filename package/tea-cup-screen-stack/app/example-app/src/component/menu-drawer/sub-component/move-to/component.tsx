@@ -1,5 +1,5 @@
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { type Dispatcher } from 'tea-cup-fp'
 
 import { type Model, type Msg } from './type'

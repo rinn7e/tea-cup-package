@@ -1,6 +1,6 @@
 import * as Drawer from '@rinn7e/tea-cup-drawer'
 import { drawerHandleView } from '@rinn7e/tea-cup-drawer/component'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import { type ReactNode } from 'react'
 import { type Dispatcher } from 'tea-cup-fp'
 

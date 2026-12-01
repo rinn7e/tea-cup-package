@@ -19,8 +19,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import {
   type CSSProperties,
   type ReactElement,

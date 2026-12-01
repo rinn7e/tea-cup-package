@@ -11,7 +11,7 @@ import {
   str,
   zero,
 } from '@rinn7e/fp-ts-routing'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import * as t from 'io-ts'
 
 import {

@@ -1,5 +1,5 @@
-import { Either, isRight } from 'fp-ts/lib/Either'
-import { fromNullable } from 'fp-ts/lib/Option'
+import { Either, isRight } from 'fp-ts/Either'
+import { fromNullable } from 'fp-ts/Option'
 
 import { CommandMap, namedCommandListFromInputEvent } from '../config/command'
 import { Spec } from '../config/spec'

@@ -1,5 +1,5 @@
-import * as O from 'fp-ts/lib/Option'
-import { type Option } from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
+import { type Option } from 'fp-ts/Option'
 import { type Dispatcher } from 'tea-cup-fp'
 
 import { type Msg } from '../../type'

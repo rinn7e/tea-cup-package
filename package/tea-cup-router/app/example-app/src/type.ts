@@ -1,5 +1,5 @@
 import type * as TeaRouter from '@rinn7e/tea-cup-router'
-import type { Option } from 'fp-ts/lib/Option'
+import type { Option } from 'fp-ts/Option'
 
 import type { AppRoute } from '@/common/route'
 import type { Shared, User } from '@/common/shared'

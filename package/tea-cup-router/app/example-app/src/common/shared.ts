@@ -1,4 +1,4 @@
-import type { Option } from 'fp-ts/lib/Option'
+import type { Option } from 'fp-ts/Option'
 
 export type User = {
   readonly username: string

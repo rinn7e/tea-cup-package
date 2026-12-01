@@ -20,6 +20,7 @@
   ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "sideEffects": false,
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
@@ -42,7 +43,8 @@
   "scripts": {
     "clean": "rimraf lib",
     "compile": "tsup",
-    "build": "pnpm run clean && pnpm run compile",
+    "build": "pnpm run clean && pnpm run compile && pnpm run check-tree-shaking",
+    "check-tree-shaking": "node scripts/check-tree-shaking.mjs",
     "check": "tsc --noEmit",
     "check-circular": "madge --circular --ts-config ./tsconfig.json --extensions ts,tsx src/",
     "format": "prettier --write .",

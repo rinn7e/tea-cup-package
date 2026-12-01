@@ -24,8 +24,8 @@ SOFTWARE.
 (https://github.com/emilkowalski/vaul), Copyright (c) 2023 Emil Kowalski,
 MIT License. */
 import { cn } from '@rinn7e/tea-cup-prelude'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { type CSSProperties, type JSX, type PointerEvent } from 'react'
 import { type Dispatcher } from 'tea-cup-fp'
 

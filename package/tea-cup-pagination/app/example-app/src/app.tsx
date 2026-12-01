@@ -1,5 +1,5 @@
 import { PaginationMemo } from '@rinn7e/tea-cup-pagination/component'
-import * as S from 'fp-ts/lib/string'
+import * as S from 'fp-ts/string'
 import {
   AlertCircle,
   Filter,

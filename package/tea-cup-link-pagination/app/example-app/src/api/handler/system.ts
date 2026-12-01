@@ -1,5 +1,5 @@
-import * as E from 'fp-ts/lib/Either'
-import * as TE from 'fp-ts/lib/TaskEither'
+import * as E from 'fp-ts/Either'
+import * as TE from 'fp-ts/TaskEither'
 
 import * as DbChat from '../../common/cache/db/chat'
 import { resetDb } from '../../common/cache/db/schema'

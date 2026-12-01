@@ -27,8 +27,8 @@ SOFTWARE. */
 // row and the reader would bounce at it with blank space above.
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as E from 'fp-ts/lib/Either'
-import * as S from 'fp-ts/lib/string'
+import * as E from 'fp-ts/Either'
+import * as S from 'fp-ts/string'
 import { describe, expect, it } from 'vitest'
 
 import {

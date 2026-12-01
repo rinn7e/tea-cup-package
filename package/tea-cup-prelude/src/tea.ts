@@ -20,11 +20,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import * as RD from '@devexperts/remote-data-ts'
-import { Either } from 'fp-ts/lib/Either'
-import { IO } from 'fp-ts/lib/IO'
-import * as T from 'fp-ts/lib/Task'
-import * as TE from 'fp-ts/lib/TaskEither'
-import { identity } from 'fp-ts/lib/function'
+import { Either } from 'fp-ts/Either'
+import { IO } from 'fp-ts/IO'
+import * as T from 'fp-ts/Task'
+import * as TE from 'fp-ts/TaskEither'
+import { identity } from 'fp-ts/function'
 import { Cmd, type PromiseSupplier, type Result, Task } from 'tea-cup-fp'
 
 import { delay } from './common'

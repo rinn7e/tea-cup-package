@@ -1,6 +1,6 @@
 import { LinkPaginationMemo } from '@rinn7e/tea-cup-link-pagination/component'
 import { cn } from '@rinn7e/tea-cup-prelude'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import {
   ArrowDown,
   FileText,

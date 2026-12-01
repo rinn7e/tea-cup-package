@@ -20,10 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import * as RD from '@devexperts/remote-data-ts'
-import * as E from 'fp-ts/lib/Either'
-import * as O from 'fp-ts/lib/Option'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as E from 'fp-ts/Either'
+import * as O from 'fp-ts/Option'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 import { describe, expect, it } from 'vitest'
 
 import * as CacheData from '../src/type/cache-data'

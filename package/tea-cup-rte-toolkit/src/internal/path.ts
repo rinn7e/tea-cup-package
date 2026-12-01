@@ -1,4 +1,4 @@
-import { Option, none, some } from 'fp-ts/lib/Option'
+import { Option, none, some } from 'fp-ts/Option'
 
 import * as ElementDefinition from '../config/element-definition'
 import * as MarkDefinition from '../config/mark-definition'

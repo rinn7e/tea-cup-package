@@ -1,6 +1,6 @@
 import type * as Drawer from '@rinn7e/tea-cup-drawer'
 import * as ScreenStack from '@rinn7e/tea-cup-screen-stack'
-import * as EqClass from 'fp-ts/lib/Eq'
+import * as EqClass from 'fp-ts/Eq'
 
 import * as MoveTo from './sub-component/move-to'
 import * as NewFolder from './sub-component/new-folder'

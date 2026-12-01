@@ -1,8 +1,8 @@
-import * as M from 'fp-ts/lib/Map'
-import * as O from 'fp-ts/lib/Option'
-import { type Option } from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
-import * as S from 'fp-ts/lib/string'
+import * as M from 'fp-ts/Map'
+import * as O from 'fp-ts/Option'
+import { type Option } from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
+import * as S from 'fp-ts/string'
 
 import type * as RoomDetailModal from '../../component/room-detail-modal/type'
 import type * as RoomSidebar from '../../component/room-sidebar/type'

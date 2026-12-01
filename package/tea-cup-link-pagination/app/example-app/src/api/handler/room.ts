@@ -1,9 +1,9 @@
 import * as RD from '@devexperts/remote-data-ts'
 import * as CacheData from '@rinn7e/tea-cup-prelude/type/cache-data'
-import * as E from 'fp-ts/lib/Either'
-import type * as T from 'fp-ts/lib/Task'
-import * as TE from 'fp-ts/lib/TaskEither'
-import { pipe } from 'fp-ts/lib/function'
+import * as E from 'fp-ts/Either'
+import type * as T from 'fp-ts/Task'
+import * as TE from 'fp-ts/TaskEither'
+import { pipe } from 'fp-ts/function'
 
 import * as DbRoom from '../../common/cache/db/room'
 import { type MyDB } from '../../common/cache/db/type'

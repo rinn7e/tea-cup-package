@@ -20,10 +20,10 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { delayCmd } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import * as NEA from 'fp-ts/lib/NonEmptyArray'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import * as NEA from 'fp-ts/NonEmptyArray'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import { afterNextPaintCmd, focusTopCmd } from './effect'

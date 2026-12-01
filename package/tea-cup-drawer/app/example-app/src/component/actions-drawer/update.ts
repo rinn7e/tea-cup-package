@@ -1,7 +1,7 @@
 import * as Drawer from '@rinn7e/tea-cup-drawer'
 import { updateAndCmd } from '@rinn7e/tea-cup-prelude'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import * as ActionMenu from './sub-component/action-menu'

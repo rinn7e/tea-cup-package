@@ -28,8 +28,8 @@ SOFTWARE. */
 import * as RD from '@devexperts/remote-data-ts'
 import { mkHttpError } from '@rinn7e/tea-cup-prelude/type/http-error'
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as E from 'fp-ts/lib/Either'
-import type * as TE from 'fp-ts/lib/TaskEither'
+import * as E from 'fp-ts/Either'
+import type * as TE from 'fp-ts/TaskEither'
 import { describe, expect, it } from 'vitest'
 
 import {

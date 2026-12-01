@@ -1,7 +1,7 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as O from 'fp-ts/lib/Option'
-import * as RA from 'fp-ts/lib/ReadonlyArray'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as O from 'fp-ts/Option'
+import * as RA from 'fp-ts/ReadonlyArray'
+import * as S from 'fp-ts/string'
 
 // The "Move to" screen: a TEA component living in a screen of the stack.
 // Its state is created when the screen is pushed and dropped when it is

@@ -19,8 +19,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
-import * as M from 'fp-ts/lib/Map'
-import * as S from 'fp-ts/lib/string'
+import * as M from 'fp-ts/Map'
+import * as S from 'fp-ts/string'
 import { memo } from 'react'
 import { Dispatcher, map } from 'tea-cup-fp'
 

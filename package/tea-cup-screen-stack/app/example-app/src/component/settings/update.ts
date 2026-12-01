@@ -1,6 +1,6 @@
 import { updateAndCmd } from '@rinn7e/tea-cup-prelude'
 import * as ScreenStack from '@rinn7e/tea-cup-screen-stack'
-import { pipe } from 'fp-ts/lib/function'
+import { pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import { type Model, type Msg, type Page, type PageMsg } from './type'

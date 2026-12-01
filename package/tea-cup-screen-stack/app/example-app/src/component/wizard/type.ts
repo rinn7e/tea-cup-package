@@ -1,5 +1,5 @@
 import type * as ScreenStack from '@rinn7e/tea-cup-screen-stack'
-import * as EqClass from 'fp-ts/lib/Eq'
+import * as EqClass from 'fp-ts/Eq'
 
 // A sign-up wizard: a screen stack without a drawer. Each step keeps what
 // was typed in it, so going back shows it again.

@@ -1,7 +1,7 @@
 import * as Drawer from '@rinn7e/tea-cup-drawer'
 import * as ScreenStack from '@rinn7e/tea-cup-screen-stack'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { type ReactNode } from 'react'
 import { type Dispatcher, map } from 'tea-cup-fp'
 

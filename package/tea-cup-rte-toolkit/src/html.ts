@@ -1,4 +1,4 @@
-import { Either, left, right } from 'fp-ts/lib/Either'
+import { Either, left, right } from 'fp-ts/Either'
 
 import { Spec } from './config/spec'
 import { editorBlockNodeToHtmlNode } from './internal/html-node'

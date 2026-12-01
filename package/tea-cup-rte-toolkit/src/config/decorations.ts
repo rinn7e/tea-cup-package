@@ -1,4 +1,4 @@
-import { some } from 'fp-ts/lib/Option'
+import { some } from 'fp-ts/Option'
 
 import { selection } from '../internal/constants'
 import { Tagger } from '../internal/message'

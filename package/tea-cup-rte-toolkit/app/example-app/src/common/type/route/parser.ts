@@ -9,7 +9,7 @@ import {
   parse,
   zero,
 } from '@rinn7e/fp-ts-routing'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 
 import { BASE_URL } from '@/common/env'
 

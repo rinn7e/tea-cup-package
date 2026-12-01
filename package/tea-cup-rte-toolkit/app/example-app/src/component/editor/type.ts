@@ -1,6 +1,6 @@
 import { Editor, State } from '@rinn7e/tea-cup-rte-toolkit'
 import { Message } from '@rinn7e/tea-cup-rte-toolkit'
-import { Option } from 'fp-ts/lib/Option'
+import { Option } from 'fp-ts/Option'
 
 export type Style = 'Bold' | 'Italic' | 'Code' | 'Strikethrough' | 'Underline'
 

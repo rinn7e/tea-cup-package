@@ -24,7 +24,7 @@ SOFTWARE. */
 // highlight of the same row within its fade starts the fade again.
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as S from 'fp-ts/lib/string'
+import * as S from 'fp-ts/string'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeAll, describe, expect, it } from 'vitest'

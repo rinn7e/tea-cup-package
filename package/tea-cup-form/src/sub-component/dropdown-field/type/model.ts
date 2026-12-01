@@ -20,12 +20,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { NullableEq } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import { type Either } from 'fp-ts/lib/Either'
-import * as E from 'fp-ts/lib/Either'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as B from 'fp-ts/lib/boolean'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import { type Either } from 'fp-ts/Either'
+import * as E from 'fp-ts/Either'
+import * as EqClass from 'fp-ts/Eq'
+import * as B from 'fp-ts/boolean'
+import * as S from 'fp-ts/string'
 import { type JSX } from 'react'
 import { Dispatcher } from 'tea-cup-fp'
 

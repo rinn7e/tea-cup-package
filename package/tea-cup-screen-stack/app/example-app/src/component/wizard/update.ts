@@ -1,8 +1,8 @@
 import { updateAndCmd } from '@rinn7e/tea-cup-prelude'
 import * as ScreenStack from '@rinn7e/tea-cup-screen-stack'
-import * as A from 'fp-ts/lib/Array'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import { type Model, type Msg, type Step, type StepMsg, stepKey } from './type'

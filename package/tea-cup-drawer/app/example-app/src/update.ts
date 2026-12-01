@@ -1,5 +1,5 @@
 import { updateAndCmd } from '@rinn7e/tea-cup-prelude'
-import { pipe } from 'fp-ts/lib/function'
+import { pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import * as ActionsDrawer from './component/actions-drawer'

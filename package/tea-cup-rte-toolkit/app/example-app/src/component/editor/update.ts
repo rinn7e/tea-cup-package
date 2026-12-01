@@ -69,7 +69,7 @@ import {
   wrap,
   wrapList,
 } from '@rinn7e/tea-cup-rte-toolkit'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import { Cmd } from 'tea-cup-fp'
 
 import { strikethrough, underline } from './extra-marks'

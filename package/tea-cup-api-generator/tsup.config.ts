@@ -1,5 +1,7 @@
 import { defineConfig } from 'tsup'
 
+import { keepModules } from '../../scripts/tsup-modules'
+
 // The runtime is bundled by the app, with its own fp-ts and io-ts (peer
 // dependencies). The generator and the command run in Node, which cannot
 // import `fp-ts/Either` as an ES module (fp-ts has no `exports` map), so they
@@ -9,10 +11,11 @@ const nodeBundled = ['fp-ts', 'io-ts']
 
 export default defineConfig([
   {
-    dts: true,
+    dts: { entry: { index: 'src/index.ts' } },
     outDir: 'lib',
-    entry: { index: 'src/index.ts' },
+    entry: ['src/index.ts', 'src/runtime/*.ts'],
     format: ['cjs', 'esm'],
+    esbuildPlugins: [keepModules],
   },
   {
     dts: true,

@@ -13,7 +13,7 @@ import {
   paragraph,
   plainText,
 } from '@rinn7e/tea-cup-rte-toolkit'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import { Cmd } from 'tea-cup-fp'
 
 import * as EditorUpdate from '@/component/editor/update'

@@ -1,4 +1,4 @@
-import { Option, none, some } from 'fp-ts/lib/Option'
+import { Option, none, some } from 'fp-ts/Option'
 
 import { Spec } from '../config/spec'
 import { Block, Path } from '../model/node'

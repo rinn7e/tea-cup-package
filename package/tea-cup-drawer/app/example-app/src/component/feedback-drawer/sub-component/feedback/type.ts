@@ -1,6 +1,6 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 
 // A TEA form living side by side with its drawer: the parent owns it, so it
 // survives the drawer closing (option A). It reaches the drawer through the

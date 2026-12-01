@@ -24,7 +24,7 @@ SOFTWARE. */
 // (`flash`), and the "go to latest" button.
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as S from 'fp-ts/lib/string'
+import * as S from 'fp-ts/string'
 import { describe, expect, it, vi } from 'vitest'
 
 import { FLASH_MS } from '../src/handler'

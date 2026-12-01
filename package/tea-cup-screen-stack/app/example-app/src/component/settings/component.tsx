@@ -1,7 +1,7 @@
 import { nullEq } from '@rinn7e/tea-cup-prelude'
 import * as ScreenStack from '@rinn7e/tea-cup-screen-stack'
 import { ScreenStackMemo } from '@rinn7e/tea-cup-screen-stack/component'
-import * as S from 'fp-ts/lib/string'
+import * as S from 'fp-ts/string'
 import { type ReactNode } from 'react'
 import { type Dispatcher, map } from 'tea-cup-fp'
 

@@ -19,9 +19,9 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
-import type * as EqClass from 'fp-ts/lib/Eq'
-import type * as OrdClass from 'fp-ts/lib/Ord'
-import * as N from 'fp-ts/lib/number'
+import type * as EqClass from 'fp-ts/Eq'
+import type * as OrdClass from 'fp-ts/Ord'
+import * as N from 'fp-ts/number'
 
 import { brandedNumber } from '../common'
 

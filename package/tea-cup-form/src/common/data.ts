@@ -20,9 +20,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { brandedString } from '@rinn7e/tea-cup-prelude'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as OrdClass from 'fp-ts/lib/Ord'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as OrdClass from 'fp-ts/Ord'
+import * as S from 'fp-ts/string'
 
 /**
  * Branded string type representing a serialized error message JSON payload.

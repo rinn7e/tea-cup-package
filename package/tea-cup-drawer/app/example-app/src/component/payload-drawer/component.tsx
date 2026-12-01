@@ -1,7 +1,7 @@
 import type * as Drawer from '@rinn7e/tea-cup-drawer'
 import { DrawerMemo } from '@rinn7e/tea-cup-drawer/component'
 import { nullEq } from '@rinn7e/tea-cup-prelude'
-import * as S from 'fp-ts/lib/string'
+import * as S from 'fp-ts/string'
 import { type Dispatcher, map } from 'tea-cup-fp'
 
 import { drawerBody } from '../../view/drawer-body'

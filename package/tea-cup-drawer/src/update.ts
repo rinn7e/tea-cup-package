@@ -20,9 +20,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { delayCmd } from '@rinn7e/tea-cup-prelude'
-import type * as NEA from 'fp-ts/lib/NonEmptyArray'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import type * as NEA from 'fp-ts/NonEmptyArray'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import { Cmd, Task } from 'tea-cup-fp'
 
 import {

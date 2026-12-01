@@ -7,8 +7,8 @@ import {
   toHtml,
   withRoot,
 } from '@rinn7e/tea-cup-rte-toolkit'
-import * as E from 'fp-ts/lib/Either'
-import * as O from 'fp-ts/lib/Option'
+import * as E from 'fp-ts/Either'
+import * as O from 'fp-ts/Option'
 import { marked } from 'marked'
 import { Cmd } from 'tea-cup-fp'
 import TurndownService from 'turndown'

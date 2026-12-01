@@ -1,6 +1,6 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as RA from 'fp-ts/lib/ReadonlyArray'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as RA from 'fp-ts/ReadonlyArray'
+import * as S from 'fp-ts/string'
 
 // A small TEA component living inside the drawer payload (`internal`): its
 // state is created when the drawer opens and dropped when it has closed.

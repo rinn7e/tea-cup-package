@@ -23,10 +23,10 @@ SOFTWARE.
 The drag, release and snap point logic is ported from vaul
 (https://github.com/emilkowalski/vaul), Copyright (c) 2023 Emil Kowalski,
 MIT License. */
-import * as A from 'fp-ts/lib/Array'
-import * as NEA from 'fp-ts/lib/NonEmptyArray'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import * as NEA from 'fp-ts/NonEmptyArray'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 
 import {
   type AnimateState,

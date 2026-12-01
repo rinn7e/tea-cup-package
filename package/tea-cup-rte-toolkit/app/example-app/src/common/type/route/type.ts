@@ -1,5 +1,5 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as S from 'fp-ts/string'
 
 export type HomePage = {
   readonly _tag: 'HomePage'

@@ -45,9 +45,9 @@ import {
   withMarkDefinitions,
   withRoot,
 } from '@rinn7e/tea-cup-rte-toolkit'
-import * as E from 'fp-ts/lib/Either'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import * as E from 'fp-ts/Either'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import * as React from 'react'
 import { Cmd } from 'tea-cup-fp'
 

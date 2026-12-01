@@ -23,9 +23,9 @@ SOFTWARE. */
 // value, and only it. Before, they compared by truthiness, so `null` and `''`
 // were equal: a view memoized by such a field kept its old render when it
 // went from `null` to `''`.
-import * as B from 'fp-ts/lib/boolean'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as B from 'fp-ts/boolean'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 import { describe, expect, it } from 'vitest'
 
 import { NullableEq, UndefinableEq } from '../src'

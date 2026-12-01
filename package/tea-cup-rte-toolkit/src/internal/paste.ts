@@ -1,5 +1,5 @@
-import { Either, left, right } from 'fp-ts/lib/Either'
-import { some } from 'fp-ts/lib/Option'
+import { Either, left, right } from 'fp-ts/Either'
+import { some } from 'fp-ts/Option'
 
 import { annotateSelection, clearSelectionAnnotations } from '../annotation'
 import {

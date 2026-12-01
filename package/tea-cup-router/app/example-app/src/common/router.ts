@@ -1,5 +1,5 @@
 import type * as TeaRouter from '@rinn7e/tea-cup-router'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import type { Cmd } from 'tea-cup-fp'
 
 import { type Msg, type PageModel, teaRouterMsg } from '@/type'

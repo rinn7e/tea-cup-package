@@ -1,4 +1,4 @@
-import type * as EqClass from 'fp-ts/lib/Eq'
+import type * as EqClass from 'fp-ts/Eq'
 
 export type HomeTab = 'global' | 'feed' | 'tag'
 

@@ -20,12 +20,12 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { EqAlways, UndefinableEq } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as NEA from 'fp-ts/lib/NonEmptyArray'
-import * as O from 'fp-ts/lib/Option'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import * as EqClass from 'fp-ts/Eq'
+import * as NEA from 'fp-ts/NonEmptyArray'
+import * as O from 'fp-ts/Option'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 import { type ReactNode } from 'react'
 import { type Dispatcher } from 'tea-cup-fp'
 

@@ -1,8 +1,13 @@
 import { defineConfig } from 'tsup'
 
+import { keepModules, sourceModules } from '../../scripts/tsup-modules'
+
 export default defineConfig({
-  dts: true,
+  dts: {
+    entry: ['src/index.ts'],
+  },
   outDir: 'lib',
-  entry: ['src/index.ts'],
+  entry: sourceModules,
   format: ['cjs', 'esm'],
+  esbuildPlugins: [keepModules],
 })

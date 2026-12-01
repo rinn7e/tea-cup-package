@@ -1,9 +1,9 @@
 import { EqAlways } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as B from 'fp-ts/lib/boolean'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import * as EqClass from 'fp-ts/Eq'
+import * as B from 'fp-ts/boolean'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 
 export type Category =
   | 'electronics'

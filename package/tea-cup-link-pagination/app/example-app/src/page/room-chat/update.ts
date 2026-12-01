@@ -4,9 +4,9 @@ import { type AppRouteUpdater } from '@rinn7e/tea-cup-prelude/type/app-route-upd
 import { mkHttpError } from '@rinn7e/tea-cup-prelude/type/http-error'
 import { size } from '@rinn7e/tea-cup-prelude/type/size'
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
-import * as O from 'fp-ts/lib/Option'
-import * as TE from 'fp-ts/lib/TaskEither'
-import { pipe } from 'fp-ts/lib/function'
+import * as O from 'fp-ts/Option'
+import * as TE from 'fp-ts/TaskEither'
+import { pipe } from 'fp-ts/function'
 import { Cmd, type Sub } from 'tea-cup-fp'
 
 import * as Api from '../../api'

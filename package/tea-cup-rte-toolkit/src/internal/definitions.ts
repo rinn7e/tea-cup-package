@@ -1,4 +1,4 @@
-import { Option } from 'fp-ts/lib/Option'
+import { Option } from 'fp-ts/Option'
 
 import { Attribute } from '../model/attribute'
 import { HtmlNode } from '../model/html-node'

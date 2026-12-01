@@ -1,6 +1,6 @@
-import { map as E_map, Either, left, right } from 'fp-ts/lib/Either'
-import { Option, none, some } from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import { map as E_map, Either, left, right } from 'fp-ts/Either'
+import { Option, none, some } from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 
 import {
   CommandMap,

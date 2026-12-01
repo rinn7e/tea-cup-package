@@ -20,8 +20,8 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { EqAlways } from '@rinn7e/tea-cup-prelude'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as S from 'fp-ts/string'
 import { Dispatcher } from 'tea-cup-fp'
 
 import type { Model, Msg } from './model'

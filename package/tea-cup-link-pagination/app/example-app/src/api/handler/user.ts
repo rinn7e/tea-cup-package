@@ -1,4 +1,4 @@
-import * as TE from 'fp-ts/lib/TaskEither'
+import * as TE from 'fp-ts/TaskEither'
 
 import { type User } from '../type/chat'
 import { type HttpError } from '../type/common'

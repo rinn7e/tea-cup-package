@@ -1,8 +1,8 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as OrdClass from 'fp-ts/lib/Ord'
-import { pipe } from 'fp-ts/lib/function'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as OrdClass from 'fp-ts/Ord'
+import { pipe } from 'fp-ts/function'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 
 import { type Pagination } from './pagination'
 

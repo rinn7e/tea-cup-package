@@ -1,7 +1,7 @@
 import * as RD from '@devexperts/remote-data-ts'
 import type * as Pagination from '@rinn7e/tea-cup-pagination'
-import * as TE from 'fp-ts/lib/TaskEither'
-import { pipe } from 'fp-ts/lib/function'
+import * as TE from 'fp-ts/TaskEither'
+import { pipe } from 'fp-ts/function'
 import { PackageOpen } from 'lucide-react'
 import React from 'react'
 

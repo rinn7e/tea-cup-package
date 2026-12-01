@@ -19,8 +19,8 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
-import * as A from 'fp-ts/lib/Array'
-import { pipe } from 'fp-ts/lib/function'
+import * as A from 'fp-ts/Array'
+import { pipe } from 'fp-ts/function'
 
 // Similar to `modifyAt` but leave the current map the way it is if the index is not found.
 export const modifyAtIfExist =

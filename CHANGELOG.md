@@ -55,6 +55,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/) and adher
 
 ### Fixed
 
+- **All packages**: An app that imported one helper got the whole package: importing only `EqAlways` from `@rinn7e/tea-cup-prelude` 1.0.3 added about 145 kB to a Vite build (io-ts, io-ts-types, remote-data and CommonJS fp-ts with it). The packages are now tree-shakeable:
+  - Every source file is built to a module of its own (`lib/<file>.js` and `lib/<file>.cjs`) instead of one shared chunk that every entry re-exported, through the `keepModules` esbuild plugin of `scripts/tsup-modules.ts`. The `exports` maps and the types are unchanged.
+  - Every `package.json` sets `"sideEffects"`: `false`, or the files that do have side effects (the CSS of `tea-cup-drawer` and `tea-cup-form`, the custom elements that `tea-cup-rte-toolkit` registers in `web-component`).
+  - fp-ts is imported by its ES module paths (`fp-ts/function`, not `fp-ts/lib/function`), so a bundler gets the `es6` build of fp-ts.
+  - `@rinn7e/tea-cup-router` no longer bundles its own copy of fp-ts (it is a peer dependency).
+  - `@rinn7e/tea-cup-prelude`: `RemoteProgressJson` and `RemoteDataJson` moved to a module of their own (`remote-data-json`, still exported from the package root): `RemoteProgressJson` is built when its module loads, which kept io-ts in every app that used any helper of `common`. `and` and `or` are marked pure.
+  - `@rinn7e/tea-cup-rte-toolkit` exports `Option` as a type (`export type`), as it is one.
+  - `@rinn7e/tea-cup-prelude`: `pnpm build` now runs `check-tree-shaking`, which bundles a file importing only `EqAlways` with Vite and fails when the bundle is over 2 kB or holds io-ts or remote-data code. It is 41 B (198 kB minified with 1.0.3 in the same build).
 - **`@rinn7e/tea-cup-link-pagination`**:
   - Loading older items moved the view by the height of anything that had grown since the last scroll (an image, a font, content reflowing): the position was kept against a height recorded at the last `scroll` event. The model update now takes a snapshot of the container (`pendingChange`'s `KeepPosition { before }`) while the old rows are still on screen, and the view keeps the position from it in a `useLayoutEffect`, before paint (it ran after paint, so the new rows could show at the wrong place for a frame).
   - In browsers without scroll anchoring (WebKit), an image or a video above the view that got its size late pushed the items the user was reading down. The list now moves the scroll position by the growth on `load` / `loadedmetadata` when the media starts above the view and the container's computed `overflow-anchor` isn't `auto` (WebKit, or a stylesheet that turns anchoring off). The growth is measured against the height after the last render, so content that grew without media (a message that expands) isn't counted.

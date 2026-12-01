@@ -1,5 +1,5 @@
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as S from 'fp-ts/string'
 
 // The "New folder" screen, pushed on top of "Move to"
 export type Model = { name: string }

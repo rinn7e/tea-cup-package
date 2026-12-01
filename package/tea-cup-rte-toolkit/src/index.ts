@@ -182,5 +182,6 @@ export type { MarkDefinition } from './config/mark-definition'
 
 export * from './config/command'
 export * from './model/html-node'
-export { Option, some, none } from 'fp-ts/lib/Option'
+export type { Option } from 'fp-ts/Option'
+export { some, none } from 'fp-ts/Option'
 export * from './config/keys'

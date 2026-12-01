@@ -23,7 +23,7 @@ SOFTWARE. */
 // target is placed, and a reader who scrolled the cached rows isn't pulled
 // back.
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import * as E from 'fp-ts/lib/Either'
+import * as E from 'fp-ts/Either'
 import { describe, expect, it } from 'vitest'
 
 import { newScrollStateRef } from '../src/common/type/scroll-state-map'

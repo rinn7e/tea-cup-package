@@ -1,10 +1,10 @@
 import * as RD from '@devexperts/remote-data-ts'
 import * as Pagination from '@rinn7e/tea-cup-pagination'
 import { EqAlways, NullableEq } from '@rinn7e/tea-cup-prelude'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as B from 'fp-ts/lib/boolean'
-import * as N from 'fp-ts/lib/number'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as B from 'fp-ts/boolean'
+import * as N from 'fp-ts/number'
+import * as S from 'fp-ts/string'
 import { type Dispatcher, type Result } from 'tea-cup-fp'
 
 import {

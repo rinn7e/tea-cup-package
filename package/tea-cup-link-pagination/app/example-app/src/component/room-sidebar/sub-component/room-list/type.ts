@@ -1,8 +1,8 @@
 import type * as LinkPagination from '@rinn7e/tea-cup-link-pagination'
 import { ModelEq as LinkPaginModelEq } from '@rinn7e/tea-cup-link-pagination'
 import { UndefinableEq } from '@rinn7e/tea-cup-prelude'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as S from 'fp-ts/string'
 
 import { type Room, RoomEq } from '../../../../api'
 import { type AppRoute } from '../../../../common/route/type'

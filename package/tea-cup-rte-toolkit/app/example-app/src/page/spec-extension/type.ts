@@ -1,5 +1,5 @@
 import { State } from '@rinn7e/tea-cup-rte-toolkit'
-import { Option } from 'fp-ts/lib/Option'
+import { Option } from 'fp-ts/Option'
 
 import type * as Editor from '@/component/editor/type'
 

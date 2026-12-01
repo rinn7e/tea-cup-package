@@ -1,6 +1,6 @@
 import type * as Drawer from '@rinn7e/tea-cup-drawer'
-import * as EqClass from 'fp-ts/lib/Eq'
-import * as S from 'fp-ts/lib/string'
+import * as EqClass from 'fp-ts/Eq'
+import * as S from 'fp-ts/string'
 
 import type * as ActionMenu from './sub-component/action-menu'
 

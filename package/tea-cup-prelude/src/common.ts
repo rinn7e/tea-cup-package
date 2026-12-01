@@ -20,29 +20,28 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import * as RD from '@devexperts/remote-data-ts'
-import * as A from 'fp-ts/lib/Array'
-import * as E from 'fp-ts/lib/Either'
-import * as EqClass from 'fp-ts/lib/Eq'
-import type * as IO from 'fp-ts/lib/IO'
-import * as OrdClass from 'fp-ts/lib/Ord'
-import * as Set from 'fp-ts/lib/Set'
-import { pipe } from 'fp-ts/lib/function'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import * as E from 'fp-ts/Either'
+import * as EqClass from 'fp-ts/Eq'
+import type * as IO from 'fp-ts/IO'
+import * as OrdClass from 'fp-ts/Ord'
+import * as Set from 'fp-ts/Set'
+import { pipe } from 'fp-ts/function'
+import * as S from 'fp-ts/string'
 import * as t from 'io-ts'
-import * as tt from 'io-ts-types'
 import { PathReporter } from 'io-ts/PathReporter'
 
 // General purpose util functions
 // ---------------------------------
 
 // Similar to haskell's `and`
-export const and: (as: Array<boolean>) => boolean = A.matchLeft(
+export const and: (as: Array<boolean>) => boolean = /* @__PURE__ */ A.matchLeft(
   () => true,
   (x, xs) => x && and(xs),
 )
 
 // Similar to haskell's `or`
-export const or: (as: Array<boolean>) => boolean = A.matchLeft(
+export const or: (as: Array<boolean>) => boolean = /* @__PURE__ */ A.matchLeft(
   () => false,
   (x, xs) => x || or(xs),
 )
@@ -246,32 +245,6 @@ export const nonEmptyStr = (s: string): s is string => s.length > 0
 export const error = (err: string): never => {
   throw new Error(err)
 }
-
-// io-ts Json instances for RemoteData
-export const RemoteProgressJson = t.type({
-  loaded: t.number,
-  total: tt.option(t.number),
-})
-
-export const RemoteDataJson = <A>(
-  aJson: t.Type<A>,
-): t.Type<RD.RemoteData<string, A>> =>
-  t.union([
-    t.type({
-      _tag: t.keyof({ RemoteInitial: null }),
-    }) as t.Type<RD.RemoteInitial>,
-    t.type({
-      _tag: t.keyof({ RemotePending: null }),
-      progress: tt.option(RemoteProgressJson),
-    }) as t.Type<RD.RemotePending>,
-    t.type({
-      _tag: t.keyof({ RemoteFailure: null }),
-      error: t.string,
-    }) as t.Type<RD.RemoteFailure<string>>,
-    t.type({ _tag: t.keyof({ RemoteSuccess: null }), value: aJson }) as t.Type<
-      RD.RemoteSuccess<A>
-    >,
-  ])
 
 export const rdConvertNullSuccessToInitial = <E, A>(
   input: RD.RemoteData<E, A | null>,

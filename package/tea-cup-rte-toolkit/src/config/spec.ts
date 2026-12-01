@@ -1,4 +1,4 @@
-import { Option, fromNullable } from 'fp-ts/lib/Option'
+import { Option, fromNullable } from 'fp-ts/Option'
 
 import { ElementDefinition, MarkDefinition } from '../internal/definitions'
 

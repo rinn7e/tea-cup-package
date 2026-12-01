@@ -20,13 +20,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { and, or } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import type { Either } from 'fp-ts/lib/Either'
-import * as E from 'fp-ts/lib/Either'
-import * as M from 'fp-ts/lib/Map'
-import type { Option } from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import type { Either } from 'fp-ts/Either'
+import * as E from 'fp-ts/Either'
+import * as M from 'fp-ts/Map'
+import type { Option } from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
+import * as S from 'fp-ts/string'
 
 import {
   type FormType,

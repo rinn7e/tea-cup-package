@@ -1,7 +1,7 @@
-import { Either } from 'fp-ts/lib/Either'
-import { Option, none, some } from 'fp-ts/lib/Option'
-import * as O from 'fp-ts/lib/Option'
-import { pipe } from 'fp-ts/lib/function'
+import { Either } from 'fp-ts/Either'
+import { Option, none, some } from 'fp-ts/Option'
+import * as O from 'fp-ts/Option'
+import { pipe } from 'fp-ts/function'
 import * as React from 'react'
 
 import { annotateSelection } from './annotation'

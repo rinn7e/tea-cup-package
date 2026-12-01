@@ -20,9 +20,9 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
 import { MapExtra, exec } from '@rinn7e/tea-cup-prelude'
-import * as A from 'fp-ts/lib/Array'
-import { pipe } from 'fp-ts/lib/function'
-import * as S from 'fp-ts/lib/string'
+import * as A from 'fp-ts/Array'
+import { pipe } from 'fp-ts/function'
+import * as S from 'fp-ts/string'
 import { Cmd } from 'tea-cup-fp'
 
 import type { FormType, Forms } from '../../common/type'

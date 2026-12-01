@@ -1,5 +1,5 @@
 import * as TeaRouter from '@rinn7e/tea-cup-router'
-import * as O from 'fp-ts/lib/Option'
+import * as O from 'fp-ts/Option'
 import { useCallback } from 'react'
 import { type Dispatcher } from 'tea-cup-fp'
 

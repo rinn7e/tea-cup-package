@@ -20,6 +20,9 @@
   ],
   "main": "lib/index.js",
   "types": "lib/index.d.ts",
+  "sideEffects": [
+    "*.css"
+  ],
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",

@@ -23,8 +23,8 @@ import { updateAndCmd } from '@rinn7e/tea-cup-prelude'
 import { type AppRouteUpdater } from '@rinn7e/tea-cup-prelude/type/app-route-updater'
 import * as SUA from '@rinn7e/tea-cup-prelude/type/sorted-unique-array'
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
-import { type IO } from 'fp-ts/lib/IO'
-import { pipe } from 'fp-ts/lib/function'
+import { type IO } from 'fp-ts/IO'
+import { pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
 
 import {

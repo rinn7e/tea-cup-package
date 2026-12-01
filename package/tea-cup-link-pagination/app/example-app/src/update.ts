@@ -1,7 +1,7 @@
 import * as LinkPagination from '@rinn7e/tea-cup-link-pagination'
 import { attemptTE } from '@rinn7e/tea-cup-prelude'
 import * as TeaRouter from '@rinn7e/tea-cup-router'
-import * as TE from 'fp-ts/lib/TaskEither'
+import * as TE from 'fp-ts/TaskEither'
 import { Cmd, type Result, Sub } from 'tea-cup-fp'
 
 import * as Api from './api'
