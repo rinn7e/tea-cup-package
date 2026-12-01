@@ -17,7 +17,7 @@ cd "$ROOT_DIR"
 pnpm run build
 pnpm --filter @rinn7e/tea-cup-rte-toolkit build
 
-# Publish in dependency order. Only the packages released before: drawer,
+# Publish in dependency order. Only the packages released before:
 # screen-stack, scroll-container and api-generator are not published yet,
 # and link-pagination waits for scroll-container (a peer dependency).
 PACKAGES=(
@@ -27,6 +27,7 @@ PACKAGES=(
   "package/tea-cup-router"
   "package/tea-cup-pagination"
   "package/tea-cup-form"
+  "package/tea-cup-drawer"
 )
 
 echo "🚀 Publishing packages to GitHub Packages (https://npm.pkg.github.com)..."
