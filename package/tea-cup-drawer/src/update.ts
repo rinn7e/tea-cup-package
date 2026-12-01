@@ -46,6 +46,7 @@ import {
   type Ui,
 } from './type'
 import {
+  FLICK_WINDOW_MS,
   type Move,
   activeSnapIndex,
   decideMove,
@@ -574,6 +575,7 @@ const alongAxisMoveHandler =
             press,
             distance: dragDistance(config, model.snap, press, dragged),
             last,
+            recent: [{ ...last, time: move.time }],
           },
         },
         Cmd.none(),
@@ -614,6 +616,12 @@ const pointerMoveHandler =
                 dragged,
               ),
               last: { x: move.x, y: move.y },
+              recent: [
+                ...animate.recent.filter(
+                  (position) => position.time >= move.time - FLICK_WINDOW_MS,
+                ),
+                { x: move.x, y: move.y, time: move.time },
+              ],
             },
           },
           Cmd.none(),
@@ -651,6 +659,7 @@ const releaseHandler =
         released.snap,
         animate.press,
         release,
+        animate.recent,
       )
       switch (decision._tag) {
         case 'Close':

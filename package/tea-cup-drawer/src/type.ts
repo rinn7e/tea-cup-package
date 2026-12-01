@@ -221,6 +221,13 @@ export type PointerPosition = { x: number; y: number }
 export const PointerPositionEq: EqClass.Eq<PointerPosition> =
   EqClass.struct<PointerPosition>({ x: N.Eq, y: N.Eq })
 
+// A position of the pointer and when it was there: the moves of the last
+// `FLICK_WINDOW_MS` of a drag, to read its speed at the release (a flick)
+export type TimedPosition = { x: number; y: number; time: number }
+
+export const TimedPositionEq: EqClass.Eq<TimedPosition> =
+  EqClass.struct<TimedPosition>({ x: N.Eq, y: N.Eq, time: N.Eq })
+
 // A pointer is down on the drawer but it is not known yet whether the
 // gesture is a drag, a tap or a scroll of the content.
 export type Gesture =
@@ -267,6 +274,8 @@ export type AnimateState<Item> =
       // pulled past the open position)
       distance: number
       last: PointerPosition
+      // The moves of the last `FLICK_WINDOW_MS`, oldest first
+      recent: ReadonlyArray<TimedPosition>
     }
   // Transitioning to the active snap point after a release
   | { _tag: 'Settling'; internal: Item; gesture: Gesture }
@@ -296,7 +305,11 @@ export const getAnimateStateEq = <Item>(
           itemEq.equals(x.internal, y.internal) &&
           PressEq.equals(x.press, y.press) &&
           x.distance === y.distance &&
-          PointerPositionEq.equals(x.last, y.last)
+          PointerPositionEq.equals(x.last, y.last) &&
+          x.recent.length === y.recent.length &&
+          x.recent.every((position, i) =>
+            TimedPositionEq.equals(position, y.recent[i]),
+          )
         )
     }
   },
