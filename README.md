@@ -119,8 +119,10 @@ pnpm run publish-all
 
 This runs:
 1. `tea-cup-prelude` (Core base)
-2. `tea-cup-intersection-observer`, `tea-cup-rte-toolkit`, `tea-cup-scroll-container` & `tea-cup-api-generator`
+2. `tea-cup-intersection-observer` and `tea-cup-rte-toolkit`
 3. `tea-cup-router`, `tea-cup-pagination`, `tea-cup-link-pagination`, and `tea-cup-form`
+
+`tea-cup-drawer`, `tea-cup-screen-stack`, `tea-cup-scroll-container` and `tea-cup-api-generator` are not published yet, and the script skips them.
 
 ### 3. Publish an Individual Package
 

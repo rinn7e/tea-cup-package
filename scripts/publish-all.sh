@@ -17,19 +17,16 @@ cd "$ROOT_DIR"
 pnpm run build
 pnpm --filter @rinn7e/tea-cup-rte-toolkit build
 
-# Publish in dependency order
+# Publish in dependency order. Only the packages released before: drawer,
+# screen-stack, scroll-container and api-generator are not published yet.
 PACKAGES=(
   "package/tea-cup-prelude"
   "package/tea-cup-intersection-observer"
-  "package/tea-cup-scroll-container"
-  "package/tea-cup-api-generator"
   "package/tea-cup-rte-toolkit"
   "package/tea-cup-router"
   "package/tea-cup-pagination"
   "package/tea-cup-link-pagination"
   "package/tea-cup-form"
-  "package/tea-cup-drawer"
-  "package/tea-cup-screen-stack"
 )
 
 echo "🚀 Publishing packages to GitHub Packages (https://npm.pkg.github.com)..."
@@ -39,4 +36,4 @@ for pkg in "${PACKAGES[@]}"; do
   echo "✨ Successfully published $pkg!"
 done
 
-echo "🎉 All 11 packages published to GitHub Packages!"
+echo "🎉 All ${#PACKAGES[@]} packages published to GitHub Packages!"

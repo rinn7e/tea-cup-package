@@ -1,6 +1,6 @@
 {
   "name": "@rinn7e/tea-cup-rte-toolkit",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "type": "module",
   "description": "Rich Text Editor toolkit for React Tea-Cup applications",
   "author": "Moremi Vannak",

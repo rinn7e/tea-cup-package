@@ -1,6 +1,6 @@
 {
   "name": "@rinn7e/tea-cup-link-pagination",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "type": "module",
   "description": "Bidirectional infinite scroll and cursor-based stream pagination component for React Tea-Cup applications",
   "author": "Moremi Vannak",

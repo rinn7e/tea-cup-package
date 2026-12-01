@@ -1,6 +1,6 @@
 {
   "name": "@rinn7e/tea-cup-pagination",
-  "version": "1.0.2",
+  "version": "1.0.4",
   "type": "module",
   "description": "Standard Pagination component for React Tea-Cup applications",
   "author": "Moremi Vannak",
