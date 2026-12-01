@@ -38,6 +38,7 @@ import {
   type SnapConfig,
   type SnapPoint,
   type SnapPoints,
+  type TimedPosition,
 } from './type'
 
 // Directions
@@ -826,16 +827,48 @@ const releaseWithoutSnapPoints = (
  * Port of vaul's `onRelease`: what the drawer does when a drag ends at
  * `(x, y)` at `time`.
  */
+export const FLICK_WINDOW_MS = 100
+
+// The speed (px/ms) toward closed over the moves of the last
+// `FLICK_WINDOW_MS` before the release, as iOS and Android read a flick: a
+// swipe that starts gently and ends fast is a flick. 0 when those moves go
+// toward open or are too few to tell.
+export const flickSpeed = (
+  config: Config,
+  press: Press,
+  recent: ReadonlyArray<TimedPosition>,
+  release: { x: number; y: number; time: number },
+): number => {
+  const oldest = recent.find(
+    (position) => position.time >= release.time - FLICK_WINDOW_MS,
+  )
+  if (oldest === undefined) {
+    return 0
+  } else {
+    const from = draggedDistance(config.direction, press, oldest.x, oldest.y)
+    const to = draggedDistance(config.direction, press, release.x, release.y)
+    const elapsed = Math.max(release.time - oldest.time, 1)
+    // Toward closed is a negative drag (`releaseWithoutSnapPoints`)
+    return to < from ? (from - to) / elapsed : 0
+  }
+}
+
 export const decideRelease = (
   config: Config,
   snap: Snap,
   press: Press,
   release: { x: number; y: number; time: number },
+  recent: ReadonlyArray<TimedPosition> = [],
 ): ReleaseDecision => {
   const dragged = draggedDistance(config.direction, press, release.x, release.y)
   const distance = dragDistance(config, snap, press, dragged)
   const timeTaken = Math.max(release.time - press.startedAt, 1)
-  const velocity = Math.abs(dragged) / timeTaken
+  // The speed of the whole press (vaul's), or of its last moves when they
+  // are faster: a flick at the end counts even after a gentle start
+  const velocity = Math.max(
+    Math.abs(dragged) / timeTaken,
+    flickSpeed(config, press, recent, release),
+  )
   if (hasSnapPoints(snap)) {
     return releaseWithSnapPoints(config, snap, press, {
       dragged,

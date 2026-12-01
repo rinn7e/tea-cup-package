@@ -420,6 +420,46 @@ describe('decideRelease without snap points', () => {
     ).toEqual({ _tag: 'Close' })
   })
 
+  it('closes on a flick at the end of a gentle drag, read over its last moves', () => {
+    // 100 px over 3 s is slow on average, but the last 40 px took 50 ms
+    expect(
+      decideRelease(
+        config,
+        snapOf(config, 0),
+        press(),
+        { x: 0, y: 600, time: 3000 },
+        [
+          { x: 0, y: 520, time: 2800 },
+          { x: 0, y: 560, time: 2950 },
+        ],
+      ),
+    ).toEqual({ _tag: 'Close' })
+  })
+
+  it('springs back after a short drag whose last moves are slow too', () => {
+    expect(
+      decideRelease(
+        config,
+        snapOf(config, 0),
+        press(),
+        { x: 0, y: 600, time: 3000 },
+        [{ x: 0, y: 595, time: 2950 }],
+      ),
+    ).toEqual({ _tag: 'Reset' })
+  })
+
+  it('does not count a last flick back toward open', () => {
+    expect(
+      decideRelease(
+        config,
+        snapOf(config, 0),
+        press(),
+        { x: 0, y: 600, time: 3000 },
+        [{ x: 0, y: 650, time: 2950 }],
+      ),
+    ).toEqual({ _tag: 'Reset' })
+  })
+
   it('springs back when dragged toward open', () => {
     expect(
       decideRelease(config, snapOf(config, 0), press(), {
