@@ -18,14 +18,14 @@ pnpm run build
 pnpm --filter @rinn7e/tea-cup-rte-toolkit build
 
 # Publish in dependency order. Only the packages released before: drawer,
-# screen-stack, scroll-container and api-generator are not published yet.
+# screen-stack, scroll-container and api-generator are not published yet,
+# and link-pagination waits for scroll-container (a peer dependency).
 PACKAGES=(
   "package/tea-cup-prelude"
   "package/tea-cup-intersection-observer"
   "package/tea-cup-rte-toolkit"
   "package/tea-cup-router"
   "package/tea-cup-pagination"
-  "package/tea-cup-link-pagination"
   "package/tea-cup-form"
 )
 
