@@ -219,6 +219,37 @@ describe('decideDrag', () => {
     })
   })
 
+  it('drags only near the inner edge when it has a drag edge', () => {
+    // A page of 400px from the right of a window of 1000px: its inner edge
+    // is at x 600
+    const right = {
+      ...config,
+      direction: 'right',
+      dragEdge: 30,
+    } satisfies Config
+    const at = (startX: number, startDistance = 0) =>
+      decideDrag(
+        right,
+        press({ startX, size: 400, viewport: 1000, startDistance }),
+        args,
+      ).allow
+    expect(at(610)).toBe(true)
+    expect(at(630)).toBe(true)
+    expect(at(631)).toBe(false)
+    expect(at(900)).toBe(false)
+    // Away from its open place (settling), any press moves it
+    expect(at(900, 100)).toBe(true)
+    // A sheet from the bottom: its inner edge is its top
+    const bottom = { ...config, dragEdge: 24 } satisfies Config
+    const sheet = (startY: number) =>
+      decideDrag(bottom, press({ startY, size: 500, viewport: 1000 }), args)
+        .allow
+    expect(sheet(520)).toBe(true)
+    expect(sheet(700)).toBe(false)
+    // None: anywhere, as before
+    expect(decideDrag(config, press({ startX: 900 }), args).allow).toBe(true)
+  })
+
   it('never drags from no-drag targets', () => {
     expect(
       decideDrag(config, press({ isNoDragTarget: true }), args).allow,

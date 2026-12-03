@@ -86,6 +86,7 @@ export const defaultConfig = <Item>(
   scrollLockTimeout: 100,
   dragThreshold: { touch: 10, mouse: 2 },
   dragAngle: 30,
+  dragEdge: null,
   durationMs: 500,
   portal: { _tag: 'Body' },
   ui,

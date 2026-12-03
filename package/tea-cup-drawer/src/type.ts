@@ -157,6 +157,11 @@ export type Config<Item = unknown> = {
   // gesture to drag the drawer; a steeper one is left to the content (e.g.
   // scrolling a list in a side drawer)
   dragAngle: number
+  // Where a drag may start: \`null\` anywhere on the drawer, or within this
+  // many px of its inner edge, the side it is pulled closed by (the left
+  // edge of a drawer from the right, as the back swipe of iOS; the top edge
+  // of a drawer from the bottom). A press elsewhere is left to the content.
+  dragEdge: number | null
   // Duration (ms) of the open, close and snap transitions
   durationMs: number
   portal: Portal

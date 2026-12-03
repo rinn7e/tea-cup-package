@@ -309,7 +309,11 @@ case 'ActionsMsg': {
 A non-modal drawer leaves the page interactive, so a tap outside it reaches the page and the drawer does not close. For an owner that reacts to such a tap only in some states (e.g. a bottom sheet with a text field that goes back to its compact snap point), pass `outsideTap` to `DrawerMemo` / `DrawerComponent`:
 
 ```tsx
-<DrawerMemo model={model.composer} dispatch={composerDispatch} outsideTap /* ... */ />
+<DrawerMemo
+  model={model.composer}
+  dispatch={composerDispatch}
+  outsideTap /* ... */
+/>
 ```
 
 While the drawer shows, a click in its container (the `Container` element of `config.portal`, or the document) is sent as `OutsideTapped`, unless it lands in the drawer or in another surface: any other drawer or its backdrop (`[data-drawer]`, `[data-drawer-overlay]`), a `[role="dialog"]` or a `[role="menu"]`. The listener runs in the capture phase and the tap still reaches what was tapped (e.g. a menu button on the page). A scroll makes no click, so it is never sent. The drawer itself ignores `OutsideTapped`: the owner intercepts it with `updateAndCmd` and decides what it does.
@@ -358,6 +362,7 @@ The model can't represent impossible states (see the code convention): no press 
 | `scrollLockTimeout` | `100`                      | ms after a content scroll during which dragging stays off                                                                                                                                                                                                                                                                                                              |
 | `dragThreshold`     | `{ touch: 10, mouse: 2 }`  | px the pointer travels from the press before the gesture is read (its noise until then); it is then decided once for the press                                                                                                                                                                                                                                         |
 | `dragAngle`         | `30`                       | Max degrees between that travel and the drawer axis for the gesture to drag the drawer; steeper gestures are left to the content (e.g. scrolling a side drawer's list)                                                                                                                                                                                                 |
+| `dragEdge`          | `null`                     | Where a drag may start: `null` anywhere on the drawer, or within this many px of its inner edge, the side it is pulled closed by (the left edge of a drawer from the right, like the back swipe of iOS; the top edge of a sheet from the bottom). A press elsewhere is left to the content                                                                             |
 | `durationMs`        | `500`                      | Transition duration                                                                                                                                                                                                                                                                                                                                                    |
 | `portal`            | `{ _tag: 'Body' }`         | `Body`, `Inline` or `{ _tag: 'Container', get }`                                                                                                                                                                                                                                                                                                                       |
 | `ui`                | —                          | `{ content?, overlay?, handle? }` view overrides, also the 4th argument of `defaultConfig`                                                                                                                                                                                                                                                                             |

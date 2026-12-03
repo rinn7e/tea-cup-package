@@ -587,6 +587,32 @@ export const scrollsAcross = (direction: Direction, box: ScrollBox): boolean =>
  * runs for every direction: vaul always drags a left or right drawer, which
  * takes horizontal scrolls away from its content.
  */
+// How far (px) a press is from the inner edge of the drawer, the side it is
+// pulled closed by, measured into the drawer, from where the drawer was at
+// the press (\`size\` and \`startDistance\` along its axis in a window of
+// \`viewport\`)
+export const distanceFromInnerEdge = (
+  direction: Direction,
+  press: Press,
+): number => {
+  switch (direction) {
+    case 'right':
+      return press.startX - (press.viewport - press.size + press.startDistance)
+    case 'left':
+      return press.size - press.startDistance - press.startX
+    case 'bottom':
+      return press.startY - (press.viewport - press.size + press.startDistance)
+    case 'top':
+      return press.size - press.startDistance - press.startY
+  }
+}
+
+// Whether a drag may start at a press: anywhere with no \`dragEdge\`, else
+// within \`dragEdge\` px of the inner edge
+export const isAtDragEdge = (config: Config, press: Press): boolean =>
+  config.dragEdge === null ||
+  distanceFromInnerEdge(config.direction, press) <= config.dragEdge
+
 export const decideDrag = (
   config: Config,
   press: Press,
@@ -626,6 +652,9 @@ export const decideDrag = (
     !config.dismissible && args.snapIndex === 0 && !args.isDraggingInDirection
 
   if (press.isNoDragTarget) {
+    return keep(false)
+  } else if (!isSwiped && !isAtDragEdge(config, press)) {
+    // Pressed away from the edge a drag may start at: the content's
     return keep(false)
   } else if (isPastClosedEnd) {
     // The content scrolls, as on iOS
