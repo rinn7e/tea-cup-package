@@ -16,6 +16,7 @@ This monorepo manages the following sub-packages:
 *   **[package/tea-cup-intersection-observer](package/tea-cup-intersection-observer)**: Intersection Observer subscription for React Tea-Cup applications.
 *   **[package/tea-cup-router](package/tea-cup-router)**: Pure, modular router and navigation manager preventing double-update loops.
 *   **[package/tea-cup-drawer](package/tea-cup-drawer)**: Drawer / bottom sheet with swipe gestures and snap points, a TEA port of vaul.
+*   **[package/tea-cup-gallery](package/tea-cup-gallery)**: Lightbox gallery with swipes that follow the finger, zoom and a real fullscreen.
 *   **[package/tea-cup-screen-stack](package/tea-cup-screen-stack)**: Screen stack with animated push / pop and height transitions, e.g. multi-screen drawers.
 *   **[package/tea-cup-rte-toolkit](package/tea-cup-rte-toolkit)**: Rich Text Editor toolkit built for React Tea-Cup applications.
 *   **[package/tea-cup-api-generator](package/tea-cup-api-generator)**: Generates io-ts codecs, Eq instances and TaskEither request functions from OpenAPI and AsyncAPI specs.
@@ -122,7 +123,7 @@ This runs:
 2. `tea-cup-intersection-observer` and `tea-cup-rte-toolkit`
 3. `tea-cup-router`, `tea-cup-pagination`, `tea-cup-form` and `tea-cup-drawer`
 
-`tea-cup-screen-stack`, `tea-cup-scroll-container` and `tea-cup-api-generator` are not published yet, and the script skips them. So does `tea-cup-link-pagination`, which needs `tea-cup-scroll-container`.
+`tea-cup-screen-stack`, `tea-cup-scroll-container`, `tea-cup-api-generator` and `tea-cup-gallery` are not published yet, and the script skips them. So does `tea-cup-link-pagination`, which needs `tea-cup-scroll-container`.
 
 ### 3. Publish an Individual Package
 

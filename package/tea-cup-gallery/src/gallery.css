@@ -1,0 +1,91 @@
+/* The mechanics of the gallery: where the strip and the zoom are, and how
+   they move. The look is in the views (Tailwind classes). */
+
+/* The strip of slots [previous, current, next]: `--gallery-strip-base` is
+   where the model puts it (0 at rest, one width either way while sliding),
+   `--gallery-drag` where a finger or a trackpad moved it from there (set by
+   the view itself during a swipe, without a render) */
+.gallery-strip {
+  transform: translate3d(
+    calc(var(--gallery-strip-base, 0%) + var(--gallery-drag, 0px)),
+    0,
+    0
+  );
+  transition: transform var(--gallery-slide-ms, 300ms)
+    cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+.gallery-strip[data-motion='none'],
+.gallery-strip[data-live] {
+  transition: none;
+}
+
+/* The zoom of the current item: the model's, or `--gallery-live-zoom`
+   while a pinch, a pan or a wheel moves it */
+.gallery-zoom-layer {
+  transform: var(
+    --gallery-live-zoom,
+    translate(var(--gallery-zoom-x, 0px), var(--gallery-zoom-y, 0px))
+      scale(var(--gallery-zoom-scale, 1))
+  );
+  transform-origin: center;
+  transition: transform 200ms ease-out;
+}
+
+.gallery-zoom-layer[data-live] {
+  transition: none;
+}
+
+/* The current item dragged down to dismiss it, and the backdrop fading
+   with it (set by the view during the swipe) */
+.gallery-dismiss {
+  transform: translate3d(0, var(--gallery-dismiss-y, 0px), 0)
+    scale(var(--gallery-dismiss-scale, 1));
+  transition: transform 250ms ease-out;
+}
+
+.gallery-backdrop-layer {
+  opacity: var(--gallery-backdrop-opacity, 1);
+  transition: opacity 250ms ease-out;
+}
+
+.gallery-dismiss[data-live],
+.gallery-backdrop-layer[data-live] {
+  transition: none;
+}
+
+/* The page behind an open gallery doesn't scroll (set by the view) */
+html[data-gallery-open] {
+  overflow: hidden;
+}
+
+/* No callout menu or drag of the picture on a long press */
+.gallery-image {
+  -webkit-touch-callout: none;
+  -webkit-user-drag: none;
+}
+
+/* A text scrolls up and down by itself; across, the finger swipes */
+.gallery-text {
+  touch-action: pan-y;
+}
+
+/* Fullscreen, the browser's or the gallery's own: nothing of the page
+   shows through, under the notch and the home indicator too */
+[data-gallery]::backdrop {
+  background: #000;
+}
+
+[data-gallery]:fullscreen {
+  width: 100%;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gallery-strip,
+  .gallery-zoom-layer,
+  .gallery-dismiss,
+  .gallery-backdrop-layer {
+    transition: none;
+  }
+}
