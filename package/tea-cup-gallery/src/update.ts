@@ -312,15 +312,32 @@ const enterFullscreen =
     }
   }
 
+// Out of the fullscreen. The strip is not drawn in it, so it comes back
+// scrolled to its start: scroll it to the item the fullscreen ended on
+const leaveFullscreen = <Item>(
+  model: Model<Item>,
+  shown: Shown<Item>,
+): Step<Item> => [
+  setFullscreen(model, shown, { _tag: 'Off' }),
+  noOp<Item>(
+    scrollThumbnailCmd(
+      model.config.id,
+      model.config.item.id(shown.entries.current.item),
+      'instant',
+    ),
+  ),
+]
+
 const exitFullscreen =
   <Item>(shown: Shown<Item>) =>
   (model: Model<Item>): Step<Item> => {
     if (shown.fullscreen._tag === 'Off') {
       return unchanged(model)
     } else {
+      const [left, scroll] = leaveFullscreen(model, shown)
       return [
-        setFullscreen(model, shown, { _tag: 'Off' }),
-        noOp(exitFullscreenCmd(model.config.id)),
+        left,
+        Cmd.batch([scroll, noOp<Item>(exitFullscreenCmd(model.config.id))]),
       ]
     }
   }
@@ -642,7 +659,7 @@ const fullscreenChangedHandler = <Item>(element: FullscreenElement) =>
       )
     } else if (fullscreen._tag === 'On' && fullscreen.native) {
       // The browser left it (Esc, a gesture of the OS)
-      return unchanged(setFullscreen(model, shown, { _tag: 'Off' }))
+      return leaveFullscreen(model, shown)
     } else if (fullscreen._tag === 'Off' && element === 'Root') {
       // Only the gallery asks for its own root: this is the answer to a
       // request the gallery left before the browser granted it (a tap

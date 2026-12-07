@@ -420,6 +420,33 @@ test.describe('zoom and fullscreen', () => {
     await expect(gallery(page)).toHaveAttribute('data-fullscreen', 'Native')
   })
 
+  test('after steps in the fullscreen, Escape brings the strip back on the current item', async ({
+    page,
+  }) => {
+    // Narrow enough for the strip to scroll, wide enough to show it
+    await page.setViewportSize({ width: 800, height: 800 })
+    await openSample(page, 'landscape')
+    const ids = await page
+      .locator('[data-gallery-thumbnail]')
+      .evaluateAll((elements) =>
+        elements.map((e) => e.getAttribute('data-gallery-thumbnail') ?? ''),
+      )
+    const last = ids[ids.length - 1]
+    await currentSlot(page).locator('img').click()
+    await expect(gallery(page)).toHaveAttribute('data-fullscreen', /Native|Css/)
+    // Back past the first item, around to the last one
+    for (let i = ids.indexOf('landscape'); i >= 0; i--) {
+      await page.keyboard.press('ArrowLeft')
+      await expect(gallery(page)).toHaveAttribute('data-stage', 'Resting')
+    }
+    await expectCurrent(page, last)
+    await page.keyboard.press('Escape')
+    await expect(gallery(page)).toHaveAttribute('data-fullscreen', 'Off')
+    await expect(
+      page.locator(`[data-gallery-thumbnail="${last}"]`),
+    ).toBeInViewport()
+  })
+
   test('a click beside the item leaves the fullscreen', async ({ page }) => {
     await openSample(page, 'square')
     await page.locator('[data-gallery-fullscreen-toggle]').click()

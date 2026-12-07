@@ -31,7 +31,7 @@ import {
   requestFullscreenCmd,
 } from '../src/effect'
 import * as Util from '../src/util'
-import { item, items, openOn } from './builder'
+import { type Item, item, items, openOn, run } from './builder'
 
 type Text = O.Option<{ text: string; isPartial: boolean }>
 
@@ -161,6 +161,72 @@ describe('the fullscreen commands, with a video fullscreen in the gallery', () =
     document.exitFullscreen = exit
     await runCmd(exitFullscreenCmd('test'))
     expect(exit).toHaveBeenCalledOnce()
+  })
+})
+
+describe('leaving the fullscreen', () => {
+  // The strip is not drawn in the fullscreen, so it comes back scrolled to
+  // its start: leaving must scroll it to the item the fullscreen ended on
+  const stepped = run(
+    openOn(items('a', 'b', 'c'), item('a')),
+    { _tag: 'EnterFullscreen' },
+    { _tag: 'Go', dir: 'Next' },
+    { _tag: 'SlideEnd' },
+  )
+
+  // Runs the command of `msg` on `model`, with a thumbnail for each item,
+  // and gives the ids of the thumbnails it scrolled into view
+  const scrolledBy = async (
+    model: Gallery.Model<Item>,
+    msg: Gallery.Msg<Item>,
+  ): Promise<string[]> => {
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => {
+      f(0)
+      return 0
+    })
+    const scrolled: string[] = []
+    for (const id of ['a', 'b', 'c']) {
+      const thumbnail = document.createElement('button')
+      thumbnail.id = Util.thumbnailDomId('test', id)
+      thumbnail.scrollIntoView = () => {
+        scrolled.push(id)
+      }
+      document.body.appendChild(thumbnail)
+    }
+    const [, cmd] = Gallery.update(msg, model)
+    await new Promise((resolve) => {
+      cmd.execute(() => undefined)
+      setTimeout(resolve, 0)
+    })
+    return scrolled
+  }
+
+  it('scrolls the strip to the current item on the exit of the gallery', async () => {
+    expect(await scrolledBy(stepped, { _tag: 'ExitFullscreen' })).toEqual(['b'])
+  })
+
+  it('scrolls the strip on a tap beside the item', async () => {
+    const tap: Gallery.Msg<Item> = {
+      _tag: 'Tapped',
+      target: 'Backdrop',
+      at: { x: 10, y: 10 },
+      time: 0,
+      geometry: O.none,
+    }
+    expect(await scrolledBy(stepped, tap)).toEqual(['b'])
+  })
+
+  it('scrolls the strip when the browser leaves its fullscreen (Esc)', async () => {
+    const granted = run(stepped, {
+      _tag: 'FullscreenChanged',
+      element: 'Root',
+    })
+    expect(
+      await scrolledBy(granted, {
+        _tag: 'FullscreenChanged',
+        element: 'Elsewhere',
+      }),
+    ).toEqual(['b'])
   })
 })
 
