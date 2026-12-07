@@ -2,6 +2,7 @@ import { type Page, expect, test } from '@playwright/test'
 
 import {
   SETTLE_MS,
+  type Touch,
   besideOverAButton,
   currentSlot,
   dragFinger,
@@ -11,7 +12,6 @@ import {
   openSample,
   stageBox,
   stripOffset,
-  type Touch,
   touchscreen,
 } from '../helpers'
 
@@ -232,7 +232,10 @@ test.describe('a swipe follows the finger', () => {
     const touch = await touchscreen(page)
     const video = await currentSlot(page).locator('video').boundingBox()
     // On the controls strip at the bottom of the video
-    const from = { x: video!.x + video!.width * 0.8, y: video!.y + video!.height - 10 }
+    const from = {
+      x: video!.x + video!.width * 0.8,
+      y: video!.y + video!.height - 10,
+    }
     await dragFinger(
       page,
       touch,
