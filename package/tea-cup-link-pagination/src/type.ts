@@ -223,12 +223,20 @@ export function defaultMode<Item>(): Mode<Item> {
   }
 }
 
-export type CustomUiParam<Item, Parent> = {
+// A row of the list: its item with its neighbours, and its own value from
+// `UiConfig.rowValues`
+export type RowParam<Item, RowValue = undefined> = {
   withPrevNextItem: WithPrevAndNext<Item>
+  rowValue: RowValue
+}
+
+export type CustomUiParam<Item, Parent, RowValue = undefined> = RowParam<
+  Item,
+  RowValue
+> & {
   parent: Parent
   selectedItem: Option<Item>
   dataSourceId: string
-  allItems: Item[]
 }
 
 export type LogicConfig<Item, Parent, ItemMsg> = {
@@ -259,9 +267,13 @@ export type WithPrevAndNext<Item> = {
   prevItem: Item | null
 }
 
-export type UiConfig<Item, Parent> = {
+export type UiConfig<Item, Parent, RowValue = undefined> = {
   // A function on how to render an item
-  customItemUi: (param: CustomUiParam<Item, Parent>) => JSX.Element
+  customItemUi: (param: CustomUiParam<Item, Parent, RowValue>) => JSX.Element
+  // A value per row that depends on the rows around it, run once per draw
+  // on the items top to bottom; it returns one value per item, in order.
+  // Each row gets its own as `rowValue`. Without it, `rowValue` is undefined.
+  rowValues?: (items: Item[]) => RowValue[]
   scrollbarClass: string
 
   scrollToLatestCustomUi:
@@ -285,16 +297,16 @@ export type UiConfig<Item, Parent> = {
   // (e.g. the date of the first message of a day), and a view over the list
   // given the item at its top and whether the reader scrolls (e.g. that
   // date, floating)
-  itemPrefixUi?: (item: WithPrevAndNext<Item>) => JSX.Element | null
+  itemPrefixUi?: (row: RowParam<Item, RowValue>) => JSX.Element | null
   topItemOverlayUi?: (
     item: Item | null,
     isScrolling: boolean,
   ) => JSX.Element | null
 }
 
-export type Config<Item, Parent, ItemMsg> = {
+export type Config<Item, Parent, ItemMsg, RowValue = undefined> = {
   logic: LogicConfig<Item, Parent, ItemMsg>
-  ui: UiConfig<Item, Parent>
+  ui: UiConfig<Item, Parent, RowValue>
 }
 
 export function mkLogicConfigEq<Item, Parent, ItemMsg>(
@@ -313,9 +325,12 @@ export function mkLogicConfigEq<Item, Parent, ItemMsg>(
   })
 }
 
-export function mkUiConfigEq<Item, Parent>(_eqA: EqClass.Eq<Item>) {
-  return EqClass.struct<UiConfig<Item, Parent>>({
+export function mkUiConfigEq<Item, Parent, RowValue = undefined>(
+  _eqA: EqClass.Eq<Item>,
+) {
+  return EqClass.struct<UiConfig<Item, Parent, RowValue>>({
     customItemUi: { equals: () => true },
+    rowValues: { equals: () => true },
     scrollbarClass: S.Eq,
     scrollToLatestCustomUi: NullableEq({ equals: () => true }),
     loadingView: NullableEq({ equals: () => true }),
@@ -330,8 +345,10 @@ export function mkUiConfigEq<Item, Parent>(_eqA: EqClass.Eq<Item>) {
   })
 }
 
-export function mkConfigEq<Item, Parent, ItemMsg>(itemEq: EqClass.Eq<Item>) {
-  return EqClass.struct<Config<Item, Parent, ItemMsg>>({
+export function mkConfigEq<Item, Parent, ItemMsg, RowValue = undefined>(
+  itemEq: EqClass.Eq<Item>,
+) {
+  return EqClass.struct<Config<Item, Parent, ItemMsg, RowValue>>({
     logic: mkLogicConfigEq(itemEq),
     ui: mkUiConfigEq(itemEq),
   })
@@ -434,10 +451,17 @@ export type ScrollToCurrentParam = {
 // Prop
 // -------------------------------------------
 
-export type Props<Item, Parent, ParentMsg, ItemMsg, Route> = {
+export type Props<
+  Item,
+  Parent,
+  ParentMsg,
+  ItemMsg,
+  Route,
+  RowValue = undefined,
+> = {
   itemEq: EqClass.Eq<Item>
   parentEq: EqClass.Eq<Parent>
-  config: Config<Item, Parent, ItemMsg>
+  config: Config<Item, Parent, ItemMsg, RowValue>
   parent: Parent // props from parent to be passed into customUI
 
   dispatchParent: (p: ParentMsg) => void
@@ -445,11 +469,17 @@ export type Props<Item, Parent, ParentMsg, ItemMsg, Route> = {
   model: Model<Item>
 }
 
-export function PropsEq<Item, Parent, ParentMsg, ItemMsg, Route>(
-  itemEq: EqClass.Eq<Item>,
-  parentEq: EqClass.Eq<Parent>,
-) {
-  return EqClass.struct<Props<Item, Parent, ParentMsg, ItemMsg, Route>>({
+export function PropsEq<
+  Item,
+  Parent,
+  ParentMsg,
+  ItemMsg,
+  Route,
+  RowValue = undefined,
+>(itemEq: EqClass.Eq<Item>, parentEq: EqClass.Eq<Parent>) {
+  return EqClass.struct<
+    Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>
+  >({
     itemEq: { equals: () => true },
     parentEq: { equals: () => true },
     config: mkConfigEq(itemEq),

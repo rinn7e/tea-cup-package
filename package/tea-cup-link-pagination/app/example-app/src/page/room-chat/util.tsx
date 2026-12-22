@@ -195,8 +195,8 @@ export const mkUiConfig = (
   props: Props,
 ): LinkPagination.UiConfig<Chat, ParentContext> => {
   return {
-    itemPrefixUi: (withPrevNext) =>
-      startsDay(withPrevNext) ? dayLabelView(withPrevNext.item) : null,
+    itemPrefixUi: ({ withPrevNextItem }) =>
+      startsDay(withPrevNextItem) ? dayLabelView(withPrevNextItem.item) : null,
     topItemOverlayUi: (chat, isScrolling) =>
       chat ? floatingDayLabelView(chat, isScrolling) : null,
 

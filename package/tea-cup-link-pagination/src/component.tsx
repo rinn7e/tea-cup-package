@@ -28,7 +28,13 @@ import { pipe } from 'fp-ts/function'
 import { type JSX } from 'react'
 
 import { loadingIcon } from './sub-component/loading-icon'
-import { type Msg, type Props, PropsEq, type WithPrevAndNext } from './type'
+import {
+  type Msg,
+  type Props,
+  PropsEq,
+  type RowParam,
+  type WithPrevAndNext,
+} from './type'
 import { getSelectedItem, isEdgeWatched, isLatestButtonVisible } from './util'
 
 // -------------------------------------------------------------------------
@@ -53,8 +59,15 @@ const LATEST_ROW_MARGIN = 84
 // View
 // -------------------------------------------------------------------------
 
-const LinkPaginationComponent = <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
+const LinkPaginationComponent = <
+  Item,
+  Parent,
+  ParentMsg,
+  ItemMsg,
+  Route,
+  RowValue,
+>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
 ) => {
   const { model, config } = props
 
@@ -65,6 +78,14 @@ const LinkPaginationComponent = <Item, Parent, ParentMsg, ItemMsg, Route>(
   // -------------------------------------------
 
   const rows = rowsOf(props)
+  const rowValues = config.ui.rowValues
+    ? config.ui.rowValues(
+        pipe(
+          rows,
+          A.map((row) => row.item),
+        ),
+      )
+    : []
   const isReversed = config.logic.isReversed
   // The ends at the start and at the end of the view
   const startEdge = isReversed ? model.mode.prev : model.mode.next
@@ -87,7 +108,12 @@ const LinkPaginationComponent = <Item, Parent, ParentMsg, ItemMsg, Route>(
         config={config.logic.scrollContainer}
         count={rows.length}
         getKey={(i) => config.logic.uniqueKeyField(rows[i].item)}
-        renderRow={(i) => rowView(props, rows, rows[i])}
+        renderRow={(i) =>
+          rowView(props, {
+            withPrevNextItem: rows[i],
+            rowValue: rowValues[i],
+          })
+        }
         header={isReversed ? prevLoadMoreView(props) : nextLoadMoreView(props)}
         footer={isReversed ? nextLoadMoreView(props) : prevLoadMoreView(props)}
         keyOffset={config.logic.scrollToKeyOffset}
@@ -147,18 +173,21 @@ export const LinkPaginationMemo = memoStrategy(
     //   'LinkPagination PropsEq.equals(prev, next)',
     //   PropsEq.equals(prev, next),
     // )
-    return PropsEq(prev.itemEq, prev.parentEq).equals(prev, next)
+    return PropsEq<unknown, unknown, unknown, unknown, unknown, unknown>(
+      prev.itemEq,
+      prev.parentEq,
+    ).equals(prev, next)
   },
-) as <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
+) as <Item, Parent, ParentMsg, ItemMsg, Route, RowValue = undefined>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
 ) => JSX.Element
 
 // -------------------------------------------
 // Helper views
 // -------------------------------------------
 
-const prevLoadMoreView = <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
+const prevLoadMoreView = <Item, Parent, ParentMsg, ItemMsg, Route, RowValue>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
 ) => {
   const { model, config } = props
   const showPrevLoadHeight = 'h-[72px]'
@@ -215,8 +244,8 @@ const prevLoadMoreView = <Item, Parent, ParentMsg, ItemMsg, Route>(
   )
 }
 
-const nextLoadMoreView = <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
+const nextLoadMoreView = <Item, Parent, ParentMsg, ItemMsg, Route, RowValue>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
 ) => {
   const mode = props.model.mode
   const { model, config } = props
@@ -267,8 +296,8 @@ const nextLoadMoreView = <Item, Parent, ParentMsg, ItemMsg, Route>(
 }
 
 // The items in the order they are shown, each with its neighbors in time
-const rowsOf = <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
+const rowsOf = <Item, Parent, ParentMsg, ItemMsg, Route, RowValue>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
 ): WithPrevAndNext<Item>[] => {
   const mode = props.model.mode
   const items: WithPrevAndNext<Item>[] = pipe(
@@ -284,12 +313,12 @@ const rowsOf = <Item, Parent, ParentMsg, ItemMsg, Route>(
   return props.config.logic.isReversed ? A.reverse(items) : items
 }
 
-const rowView = <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
-  rows: WithPrevAndNext<Item>[],
-  withPrevNextItem: WithPrevAndNext<Item>,
+const rowView = <Item, Parent, ParentMsg, ItemMsg, Route, RowValue>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
+  row: RowParam<Item, RowValue>,
 ): JSX.Element => {
   const { model, config } = props
+  const { withPrevNextItem } = row
   const mode = model.mode
   const key = config.logic.uniqueKeyField(withPrevNextItem.item)
   // A search result's row fades from the highlight color (`flash`) while it
@@ -305,24 +334,26 @@ const rowView = <Item, Parent, ParentMsg, ItemMsg, Route>(
       id={key}
       className={cn('custom-ui-wrapper', flash ? 'bg-fade-out' : null)}
     >
-      {config.ui.itemPrefixUi ? config.ui.itemPrefixUi(withPrevNextItem) : null}
+      {config.ui.itemPrefixUi ? config.ui.itemPrefixUi(row) : null}
       {config.ui.customItemUi({
-        withPrevNextItem,
+        ...row,
         parent: props.parent,
         selectedItem: getSelectedItem(config.logic, model),
         dataSourceId: mode.dataSourceId,
-        // For an item view that needs the other items too
-        allItems: pipe(
-          rows,
-          A.map((i) => i.item),
-        ),
       })}
     </div>
   )
 }
 
-const scrollToLatestCustomUi = <Item, Parent, ParentMsg, ItemMsg, Route>(
-  props: Props<Item, Parent, ParentMsg, ItemMsg, Route>,
+const scrollToLatestCustomUi = <
+  Item,
+  Parent,
+  ParentMsg,
+  ItemMsg,
+  Route,
+  RowValue,
+>(
+  props: Props<Item, Parent, ParentMsg, ItemMsg, Route, RowValue>,
   isVisible: boolean,
 ) => {
   const { config } = props

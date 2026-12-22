@@ -136,10 +136,17 @@ everywhere (there is no separate key `Eq`).
   rows around it grow. `LogicConfig.scrollToKeyOffset` lands a `ScrollToKey`
   row under a bar floating over the list.
 - **Each item is one row:** `ui.itemPrefixUi` draws a view above an item
-  inside its row (e.g. the date of the first message of a day), and
+  inside its row (e.g. the date of the first message of a day), given the
+  same `withPrevNextItem` and `rowValue` as `ui.customItemUi`, and
   `ui.topItemOverlayUi` a view over the list, given the item at the top and
   whether the reader scrolls (e.g. that date, floating). There are no groups
   around rows: an anchor is a row.
+- **A value per row:** `ui.rowValues` gets the items as drawn, once per draw,
+  and returns one value per item; each row gets its own as `rowValue`. For a
+  view that depends on the rows around it.
+- **Cached pages:** the rows a page added from the cache leave the list when
+  its API answer does not hold them, so the next page starts from a row the
+  API knows. A row a live update moved out of the page meanwhile stays.
 - **Go to latest:** `ui.scrollToLatestCustomUi` shows unless the newest item is
   loaded and its row is shown (`isLatestButtonVisible`).
 
