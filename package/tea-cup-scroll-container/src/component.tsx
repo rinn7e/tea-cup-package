@@ -26,6 +26,7 @@ import {
   type VirtualizerOptions,
   defaultRangeExtractor,
   elementScroll,
+  measureElement as measureElementDefault,
   observeElementOffset,
   observeElementRect,
 } from '@tanstack/virtual-core'
@@ -455,6 +456,12 @@ export const ScrollContainer = (props: Props) => {
     null,
   )
   const viewportHeightRef = useRef<number | null>(null)
+  // The offset the reader was at while the list was last shown: a list hidden
+  // by `display: none` loses its scroll position (the browser resets it)
+  const shownOffsetRef = useRef(0)
+  // The list has been laid out with a height once (no layout at all, as in a
+  // test DOM, is not "hidden")
+  const wasShownRef = useRef(false)
   const wasScrollingRef = useRef(false)
   // Tells the engine the scroll element's offset, as a scroll event does
   // (`onViewportHeight`)
@@ -736,13 +743,26 @@ export const ScrollContainer = (props: Props) => {
     }
   }
 
+  // The list was shown and has no box now: it, or an ancestor, is
+  // `display: none`
+  const isHidden = () => {
+    const container = elementRef.current
+    return (
+      wasShownRef.current &&
+      container !== null &&
+      container.getClientRects().length === 0
+    )
+  }
+
   // The engine read a scroll event (`scrolled`), or the end of a scroll;
   // `settledNow`: the engine's handling of this report already settled (the
   // end of a scroll), so a write owed now is one that settle just made
   const onOffset = (scrolled: boolean, settledNow: boolean) => {
     const engine = engineRef.current
     const container = elementRef.current
-    if (engine) {
+    // Not while hidden: the offset the browser reset is not the reader's
+    if (engine && !isHidden()) {
+      shownOffsetRef.current = engine.scrollOffset ?? 0
       if (scrolled) reportAnchor(engine)
       refreshView(false)
       if (
@@ -885,6 +905,14 @@ export const ScrollContainer = (props: Props) => {
     measureMargin()
     const prev = viewportHeightRef.current
     viewportHeightRef.current = height
+    if (height > 0) wasShownRef.current = true
+    // Shown again after being hidden: the browser reset its scroll position
+    // to the top, the engine still holds the rows where they were
+    if (prev === 0 && height > 0) {
+      engineRef.current?.scrollToOffset(shownOffsetRef.current, {
+        behavior: 'auto',
+      })
+    }
     if (prev !== null && prev !== height) {
       // WebKit can move the scroll element on a resize (keeping its bottom in
       // view) and fire no scroll event for it, and the engine knows its offset
@@ -943,6 +971,15 @@ export const ScrollContainer = (props: Props) => {
         cb(rect)
         onViewportHeight(rect.height)
       }),
+    // A hidden list reports every row as 0 px tall: the engine would take
+    // that for the rows shrinking, scroll up past each one above the view and
+    // lose the position for good. A hidden row keeps its last size.
+    measureElement: (element, entry, instance) =>
+      isHidden()
+        ? (instance.itemSizeCache.get(
+            instance.options.getItemKey(instance.indexFromElement(element)),
+          ) ?? measureElementDefault(element, undefined, instance))
+        : measureElementDefault(element, entry, instance),
     onChange: onEngineChange,
     overscan: config.virtualize._tag === 'On' ? config.virtualize.overscan : 0,
     rangeExtractor:
