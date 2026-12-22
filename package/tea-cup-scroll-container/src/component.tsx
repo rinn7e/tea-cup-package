@@ -46,6 +46,7 @@ import {
   type Command,
   type Config,
   type Edge,
+  KEEP_ROW_TOP_EVENT,
   type Model,
   type Msg,
   type OverlayView,
@@ -491,6 +492,9 @@ export const ScrollContainer = (props: Props) => {
   // The row that was first before a page landed above it, while its new
   // height is taken: it keeps its bottom where it was (`holdBottomOfFirst`)
   const holdBottomKeyRef = useRef<string | null>(null)
+  // The rows whose next resize the reader asked for (a "Show more"): their
+  // content keeps its place, see Note [A row the reader resizes keeps its top]
+  const keepTopKeysRef = useRef(new Set<string>())
   // From this render until its last layout effect: React is rendering or
   // committing (the rows' ref callbacks measure them), and `flushSync` can't
   // run there; an update scheduled then lands before paint anyway
@@ -997,12 +1001,31 @@ export const ScrollContainer = (props: Props) => {
   }
 
   if (engineRef.current === null) {
-    engineRef.current = new Virtualizer(options)
+    const created = new Virtualizer(options)
+    // The engine's own measures call `this.resizeItem` too
+    const resizeItem = created.resizeItem
+    created.resizeItem = (index, size) => {
+      const key = created.options.getItemKey(index)
+      if (keepTopKeysRef.current.has(String(key))) {
+        const anchorTo = created.options.anchorTo
+        created.options.anchorTo = 'start'
+        try {
+          resizeItem(index, size)
+        } finally {
+          created.options.anchorTo = anchorTo
+        }
+      } else {
+        resizeItem(index, size)
+      }
+    }
+    engineRef.current = created
   }
   const engine = engineRef.current
   engine.setOptions(options)
   // A row resized: `update`'s rule, with the engine's own as the default
   engine.shouldAdjustScrollPositionOnItemSizeChange = (item, _delta, e) => {
+    // The reader resized it: what is above the change stays
+    if (keepTopKeysRef.current.has(String(item.key))) return false
     const offset = e.scrollOffset ?? 0
     // A row above the view. The engine also leaves it while the reader
     // scrolls up, against jitter from estimated sizes in a virtualized list;
@@ -1028,6 +1051,40 @@ export const ScrollContainer = (props: Props) => {
   }
 
   useLayoutEffect(() => engine._didMount(), [])
+
+  // Note [A row the reader resizes keeps its top]
+  // ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  // A list anchored to its end (`anchorTo: 'end'`) at its end stays at its
+  // end when a row grows: right for a row growing on its own (an image
+  // loading in the last message). A row the READER unfolds ("Show more" on
+  // the last message) would scroll by the whole growth instead, and land the
+  // reader at the end of what they asked to read. A row says so with
+  // `KEEP_ROW_TOP_EVENT` before it changes: for the next two frames (its
+  // resize lands before the first paint) it grows and shrinks at its bottom,
+  // the rows above and the position untouched, as for any row the view shows
+  // the top of.
+  useLayoutEffect(() => {
+    const container = elementRef.current
+    if (!container) return
+    const onKeepTop = (event: Event) => {
+      const target = event.target
+      const row =
+        target instanceof Element ? target.closest('[data-index]') : null
+      if (!(row instanceof HTMLDivElement)) return
+      const key = engine.options.getItemKey(engine.indexFromElement(row))
+      if (typeof key !== 'string' || engine.elementsCache.get(key) !== row)
+        return
+      // the innermost list owns it
+      event.stopPropagation()
+      keepTopKeysRef.current.add(key)
+      // its resize lands before the next paint
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => keepTopKeysRef.current.delete(key)),
+      )
+    }
+    container.addEventListener(KEEP_ROW_TOP_EVENT, onKeepTop)
+    return () => container.removeEventListener(KEEP_ROW_TOP_EVENT, onKeepTop)
+  }, [])
 
   // The header and the footer changing height move the rows below them. A
   // header above the view (scrolled past) moves the position by as much, so

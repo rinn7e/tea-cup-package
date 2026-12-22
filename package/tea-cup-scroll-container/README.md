@@ -329,12 +329,19 @@ Each row is wrapped in a `div` with `data-index` and the class `flow-root`, so a
 
 ---
 
+## Rows the Reader Unfolds, and a Hidden List
+
+- **A row that the reader unfolds** ("Show more") keeps its top, even at the end of a list that keeps its end in view: dispatch a bubbling `KEEP_ROW_TOP_EVENT` from inside the row just before it changes, e.g. `el.dispatchEvent(new CustomEvent(KEEP_ROW_TOP_EVENT, { bubbles: true }))`.
+- **A list hidden with `display: none`** keeps the position it had, and the sizes of its rows, and is back there when it is shown again.
+
+---
+
 ## Helpers
 
 From `@rinn7e/tea-cup-scroll-container`:
 
 - **Model:** `init(follow?)`, `isPlacing`, `isNavigating`, `heldKey` (the row a scroll of ours keeps still), `MAX_NAVIGATE_MS`.
-- **Handlers:** `update(config)`, and the functions it runs, to call from your own `update`: `scrollToHandler`, `restoreHandler`, `placedHandler`, `readerScrolledHandler`, `scrollSettledHandler`, `viewportResizedHandler`, `itemsChangedHandler`, and `adjustOnItemResize` (asked by the engine).
+- **Handlers:** `update(config)`, and the functions it runs, to call from your own `update`: `scrollToHandler`, `restoreHandler`, `placedHandler`, `placedLateHandler`, `readerScrolledHandler`, `scrollSettledHandler`, `viewportResizedHandler`, `itemsChangedHandler`, and `adjustOnItemResize` (asked by the engine).
 - **Utilities:** `itemsChange(prev, next)` (how the keys changed), `isEndRowShown`, `boundedOffset` (an offset held inside the row), `rowEstimate`, `isEditable` (whether a key event goes to a text field).
 - **Presets:** `chatConfig`, `feedConfig`.
 

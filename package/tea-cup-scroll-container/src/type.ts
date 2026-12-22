@@ -194,6 +194,14 @@ export const PendingAdjustEq: EqClass.Eq<PendingAdjust> = EqClass.struct({
 // -------------------------------------------
 
 /**
+ * A row's content asks its list for this resize to keep the row's top still
+ * (the reader unfolds it: "Show more"), even where the list keeps its end.
+ * Dispatched (bubbling) from inside the row just before it changes; see
+ * Note [A row the reader resizes keeps its top] in `component.tsx`.
+ */
+export const KEEP_ROW_TOP_EVENT = 'scroll-container:keep-row-top'
+
+/**
  * Static, like the rest of an owner's config: given to `update` and the view,
  * not kept in the model (a copy in every list's model could disagree with it)
  */
