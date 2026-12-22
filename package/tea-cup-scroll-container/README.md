@@ -160,7 +160,7 @@ type Model = {
   follow: Follow
   geometry: Geometry | null
   pendingAdjust: PendingAdjust | null
-  placing: number | null
+  placing: Placing | null // { seq, scroll }
 }
 ```
 
@@ -171,7 +171,7 @@ type Model = {
   - `Restoring { anchor }`: a stored position is being put back, like an instant scroll to the row of the anchor.
 - **`geometry`**: `scrollTop`, `scrollHeight` and `clientHeight` as last seen by `update` (when a scroll settled or the viewport resized), not on every scroll.
 - **`pendingAdjust`**: the last decision for the view, numbered (`{ seq, command }`). The view applies each decision once; a `Command` is `ScrollToStart`, `ScrollToEnd`, `ScrollToKey`, `ScrollBy { delta }` or `Cancel` (drop the target of the scroll in flight, leaving the offset where it is).
-- **`placing`**: the `seq` of the decision that hid the list, or `null`. Only the `Placed` of that decision shows the list again, so a newer hiding decision keeps it hidden until it lands too.
+- **`placing`**: the decision that hid the list, or `null`: its `seq`, and the last scroll of ours since (`scroll`). Only the `Placed` of that decision shows the list again, so a newer hiding decision keeps it hidden until it lands too. `scroll` is decided once more when the frames of the placement come late (`PlacedLate`); it is `null` once that was done, when the reader scrolled, or when rows were added to a list at its end.
 
 Every type has its `Eq` (`ModelEq`, `FollowEq`, `AnchorEq`, `TargetEq`, `ConfigEq`, ...).
 
@@ -181,17 +181,18 @@ Every type has its `Eq` (`ModelEq`, `FollowEq`, `AnchorEq`, `TargetEq`, `ConfigE
 
 Each message carries its cause.
 
-| Message           | Sent by                 | Meaning                                                                                                                                    |
-| ----------------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ItemsChanged`    | The view                | The keys changed: how many rows were `prepended`, `appended` and `removed`, and the `anchor` at the top once they changed                  |
-| `ViewportResized` | The view                | The viewport changed height (`prev`, `next`)                                                                                               |
-| `ReaderScrolled`  | The view                | The reader moved the view (`input`: `wheel`, `touch`, `key` or `pointer`)                                                                  |
-| `ScrollSettled`   | The view                | The scroll came to rest: its `geometry`, `anchor` and whether it is `atEnd`                                                                |
-| `ScrollTo`        | The owner (or the view) | A scroll of ours to a `target`, with its `behavior` (`instant` or `smooth`), `now`, and `hide`                                             |
-| `Restore`         | The owner (or the view) | Put a stored `anchor` back, instantly, hidden until it is there when `hide`                                                                |
-| `Placed`          | The view                | The hiding decision `seq` is applied and a frame painted the list there                                                                    |
-| `EdgeShown`       | The view                | The header (`Start`) or footer (`End`) came into view, or is still in view after the rows changed. For the owner; the container ignores it |
-| `NoOp`            | n/a                     | Nothing                                                                                                                                    |
+| Message           | Sent by                 | Meaning                                                                                                                                                                                                   |
+| ----------------- | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ItemsChanged`    | The view                | The keys changed: how many rows were `prepended`, `appended` and `removed`, and the `anchor` at the top once they changed                                                                                 |
+| `ViewportResized` | The view                | The viewport changed height (`prev`, `next`)                                                                                                                                                              |
+| `ReaderScrolled`  | The view                | The reader moved the view (`input`: `wheel`, `touch`, `key` or `pointer`)                                                                                                                                 |
+| `ScrollSettled`   | The view                | The scroll came to rest: its `geometry`, `anchor` and whether it is `atEnd`                                                                                                                               |
+| `ScrollTo`        | The owner (or the view) | A scroll of ours to a `target`, with its `behavior` (`instant` or `smooth`), `now`, and `hide`                                                                                                            |
+| `Restore`         | The owner (or the view) | Put a stored `anchor` back, instantly, hidden until it is there when `hide`                                                                                                                               |
+| `Placed`          | The view                | The hiding decision `seq` is applied and a frame painted the list there                                                                                                                                   |
+| `PlacedLate`      | The view                | The same frames came late: the page froze, and the engine may have given up the scroll, which it does by the clock. `aimedKey`: the row the view aimed at last, `null` when it was in view and left there |
+| `EdgeShown`       | The view                | The header (`Start`) or footer (`End`) came into view, or is still in view after the rows changed. For the owner; the container ignores it                                                                |
+| `NoOp`            | n/a                     | Nothing                                                                                                                                                                                                   |
 
 A row changing height is no message: the engine asks `adjustOnItemResize` in its resize callback, before paint (a message would only arrive after the browser painted the jump).
 

@@ -28,8 +28,9 @@ SOFTWARE. */
 // heights are given here, the engine's writes are read from `scrollTo`, and
 // a row's later growth is reported by a stand-in `ResizeObserver`.
 import { act } from 'react'
+import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import * as SC from '../src'
 import { ScrollContainer } from '../src/component'
@@ -143,19 +144,27 @@ afterEach(() => {
   saved.splice(0).forEach((s) => s.restore())
 })
 
+const config: SC.Config = { ...SC.chatConfig, virtualize: { _tag: 'Off' } }
+
 // Four rows of 200 px, the list restoring row `m2` (it starts at 400) with
 // its top `offset` above the view's top
-const restoreAt = (offset: number) => {
+const restoreAt = (
+  offset: number,
+  hide: boolean = false,
+  // Whether the owner renders before `dispatch` returns
+  isSync: boolean = false,
+) => {
   ;['0', '1', '2', '3'].forEach((index) => heights.set(index, 200))
+  const sent: SC.Msg[] = []
   const host = document.createElement('div')
   document.body.appendChild(host)
   const root = createRoot(host)
-  let model = SC.restoreHandler({ key: 'm2', offset }, false)(SC.init())
+  let model = SC.restoreHandler({ key: 'm2', offset }, hide)(SC.init())
   const draw = () =>
     root.render(
       <ScrollContainer
         model={model}
-        config={{ ...SC.chatConfig, virtualize: { _tag: 'Off' } }}
+        config={config}
         count={4}
         getKey={(i) => `m${i}`}
         renderRow={(i) => <div>message {i}</div>}
@@ -163,7 +172,17 @@ const restoreAt = (offset: number) => {
         footer={null}
         containerRef={{ current: null }}
         className=''
-        dispatch={() => undefined}
+        dispatch={(msg) => {
+          // As the program does: the model of the messages in their order
+          sent.push(msg)
+          model = SC.update(config)(msg, model)[0]
+          if (isSync && msg._tag === 'PlacedLate') {
+            // eslint-disable-next-line react-dom/no-flush-sync -- such an owner
+            flushSync(draw)
+          } else {
+            draw()
+          }
+        }}
       />,
     )
   act(draw)
@@ -178,7 +197,8 @@ const restoreAt = (offset: number) => {
     model = next(model)
     act(draw)
   }
-  return { row, decide }
+  const list = host.querySelector('[data-component=ScrollContainer]')!
+  return { row, list, decide, sent, follow: () => model.follow }
 }
 
 describe('a scroll to a row at a stored offset', () => {
@@ -233,5 +253,150 @@ describe('a scroll to a row at a stored offset', () => {
     heights.set('2', 900)
     act(() => resize(row(), 900))
     expect(writes.at(-1)).toBe(400 + 500)
+  })
+})
+
+describe('a list placed while the page is frozen', () => {
+  // The frames asked for, run by hand: a frozen page runs none, and its
+  // clock goes on
+  const frames: FrameRequestCallback[] = []
+  let now = 0
+  const runFrame = (afterMs: number) => {
+    now += afterMs
+    act(() => frames.splice(0).forEach((frame) => frame(now)))
+  }
+  // The restore of `m2` hidden, and only the scrolls after its first ones
+  const restoreHidden = () => {
+    const restored = restoreAt(0, true)
+    expect(writes.at(-1)).toBe(400)
+    writes.length = 0
+    return restored
+  }
+  const isPlaced = (sent: SC.Msg[]) => sent.some((msg) => msg._tag === 'Placed')
+
+  beforeEach(() => {
+    frames.length = 0
+    now = 0
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.spyOn(performance, 'now').mockImplementation(() => now)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation((frame) =>
+      frames.push(frame),
+    )
+  })
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+  })
+
+  // The view at `top`, as the browser tells it, and the engine's own wait for
+  // the end of the scroll over
+  const scrolledTo = (list: Element, top: number) =>
+    act(() => {
+      list.scrollTop = top
+      list.dispatchEvent(new Event('scroll'))
+      vi.advanceTimersByTime(200)
+    })
+
+  it.each([
+    { first: 16, second: 16 },
+    { first: SC.FROZEN_PLACING_MS, second: 0 },
+  ])(
+    'shows after two frames, $first and $second ms late, with no more scroll',
+    ({ first, second }) => {
+      const { sent } = restoreHidden()
+      runFrame(first)
+      runFrame(second)
+      expect(writes).toEqual([])
+      expect(isPlaced(sent)).toBe(true)
+    },
+  )
+
+  it.each([
+    { first: SC.FROZEN_PLACING_MS, second: 1 },
+    { first: 3000, second: 16 },
+    { first: 6000, second: 16 },
+    { first: 16, second: 6000 },
+  ])(
+    'scrolls to the row again before it shows, frames after $first and $second ms',
+    ({ first, second }) => {
+      const { sent } = restoreHidden()
+      runFrame(first)
+      runFrame(second)
+      expect(writes).toEqual([400])
+      expect(isPlaced(sent)).toBe(false)
+      runFrame(16)
+      runFrame(16)
+      expect(isPlaced(sent)).toBe(true)
+    },
+  )
+
+  it('settles when the scroll again finds the list in place', () => {
+    // The settle comes at once then, and must reach the program after the
+    // scroll it settles: the list stayed `Restoring` for good otherwise
+    const { list, follow } = restoreHidden()
+    scrolledTo(list, 400)
+    runFrame(6000)
+    runFrame(16)
+    expect(writes).toEqual([])
+    expect(follow()._tag).toBe('Free')
+  })
+
+  it('leaves the list to a reader who scrolls once it settled, still hidden', () => {
+    const { list, sent, follow } = restoreHidden()
+    scrolledTo(list, 400)
+    runFrame(16)
+    expect(follow()._tag).toBe('Free')
+    scrolledTo(list, 250)
+    now += 6000
+    // The browser hands over the wheel right before the frame: nothing is
+    // rendered in between
+    act(() => {
+      list.dispatchEvent(new WheelEvent('wheel', { bubbles: true }))
+      frames.splice(0).forEach((frame) => frame(now))
+    })
+    expect(writes).toEqual([])
+    expect(sent.map((msg) => msg._tag)).toContain('PlacedLate')
+  })
+
+  it('scrolls once more only, for an owner that renders at once', () => {
+    const { sent } = restoreAt(0, true, true)
+    writes.length = 0
+    runFrame(6000)
+    runFrame(16)
+    expect(writes).toEqual([400])
+    runFrame(16)
+    runFrame(16)
+    expect(isPlaced(sent)).toBe(true)
+  })
+
+  // The scroll of an open: it leaves a row in view where it is
+  const open: SC.Target = {
+    _tag: 'Key',
+    key: 'm2',
+    offset: 0,
+    onlyIfHidden: true,
+  }
+
+  it('scrolls to a row again that is in view now, but not where it goes', () => {
+    const { row, decide } = restoreAt(0)
+    row().getBoundingClientRect = () => new DOMRect(0, 5000)
+    decide(SC.scrollToHandler(open, 'instant', 0, true))
+    writes.length = 0
+    row().getBoundingClientRect = () => new DOMRect(0, 0)
+    runFrame(6000)
+    runFrame(16)
+    expect(writes).toEqual([400])
+  })
+
+  it('leaves a row in view where it is', () => {
+    // jsdom has no layout: every row counts as in view
+    const { sent, decide } = restoreAt(0)
+    decide(SC.scrollToHandler(open, 'instant', 0, true))
+    writes.length = 0
+    runFrame(6000)
+    runFrame(16)
+    expect(writes).toEqual([])
+    expect(isPlaced(sent)).toBe(false)
+    expect(sent.at(-1)).toMatchObject({ _tag: 'PlacedLate', aimedKey: null })
   })
 })

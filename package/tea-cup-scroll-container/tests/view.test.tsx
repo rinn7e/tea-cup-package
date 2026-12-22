@@ -344,7 +344,10 @@ describe('the scroll container view', () => {
   })
 
   it('puts a list back though its last hiding decision is still placing it', () => {
-    const { sent } = render({ ...settledAt({ _tag: 'AtEnd' }), placing: 1 })
+    const { sent } = render({
+      ...settledAt({ _tag: 'AtEnd' }),
+      placing: { seq: 1, scroll: null },
+    })
     expect(sent).toContainEqual(
       expect.objectContaining({
         _tag: 'ScrollTo',
@@ -436,7 +439,7 @@ describe('the scroll container view', () => {
       act(() => {
         vi.advanceTimersByTime(100)
       })
-      expect(sent).toContainEqual({ _tag: 'Placed', seq: hidden.placing })
+      expect(sent).toContainEqual({ _tag: 'Placed', seq: hidden.placing?.seq })
       expect(list.className).toContain('opacity-100')
       // Where it landed is reported once, now that the list is shown
       expect(anchors).toHaveLength(1)
@@ -469,7 +472,7 @@ describe('the scroll container view', () => {
         hidden,
       )
       expect(settled.follow._tag).toBe('AtEnd')
-      expect(settled.placing).toBe(hidden.placing)
+      expect(settled.placing).toEqual(hidden.placing)
       const { sent, host } = render(settled, 3, {
         config: { ...drawAll, onViewportResize: 'keepStart' },
       })
@@ -478,7 +481,7 @@ describe('the scroll container view', () => {
       act(() => {
         vi.advanceTimersByTime(100)
       })
-      expect(sent).toContainEqual({ _tag: 'Placed', seq: hidden.placing })
+      expect(sent).toContainEqual({ _tag: 'Placed', seq: hidden.placing?.seq })
       expect(list.className).toContain('opacity-100')
     } finally {
       vi.useRealTimers()

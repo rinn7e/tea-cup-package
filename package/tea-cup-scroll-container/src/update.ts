@@ -31,6 +31,7 @@ import {
   type Geometry,
   type Model,
   type Msg,
+  type PlacingScroll,
   type Target,
 } from './type'
 
@@ -40,6 +41,12 @@ import {
  * after the same time.
  */
 export const MAX_NAVIGATE_MS = 5000
+
+/**
+ * Two frames of a placement later than this come late (`PlacedLate`). Well
+ * under the time the engine keeps aiming, so no frame it gave up on is missed.
+ */
+export const FROZEN_PLACING_MS = MAX_NAVIGATE_MS / 2
 
 // -------------------------------------------
 // Init
@@ -90,14 +97,28 @@ const commandFor = (target: Target, behavior: Behavior): Command => {
 const followAtRest = (anchor: Anchor | null, atEnd: boolean): Follow =>
   atEnd ? { _tag: 'AtEnd' } : { _tag: 'Free', anchor }
 
-// The model with its last decision as the one that hides the list until it
-// lands (`placing`), when `hide`
-const hidingIf =
-  (hide: boolean) =>
-  (model: Model): Model =>
-    hide && model.pendingAdjust !== null
-      ? { ...model, placing: model.pendingAdjust.seq }
-      : model
+// The position is no longer the one the last scroll of ours asked for: that
+// scroll is not decided again (`PlacedLate`). The same model when there
+// is nothing to forget, so nothing renders again
+const withoutPlacingScroll = (model: Model): Model =>
+  model.placing === null || model.placing.scroll === null
+    ? model
+    : { ...model, placing: { ...model.placing, scroll: null } }
+
+// `model` with its last decision, `scroll`: with `hide`, the one that hides
+// the list until it lands (`placing`). One that does not hide a list still
+// placed says where it goes from here on, so it is the one to decide again
+const decidedBy =
+  (scroll: PlacingScroll, hide: boolean) =>
+  (model: Model): Model => {
+    if (hide && model.pendingAdjust !== null) {
+      return { ...model, placing: { seq: model.pendingAdjust.seq, scroll } }
+    } else if (model.placing !== null && model.placing.scroll !== null) {
+      return { ...model, placing: { ...model.placing, scroll } }
+    } else {
+      return model
+    }
+  }
 
 /**
  * Whether the list is hidden while a scroll of ours puts it in place
@@ -189,7 +210,10 @@ export const adjustOnItemResize = (
 export const scrollToHandler =
   (target: Target, behavior: Behavior, now: number, hide: boolean = false) =>
   (model: Model): Model =>
-    hidingIf(hide)(
+    decidedBy(
+      { _tag: 'ScrollTo', target, behavior },
+      hide,
+    )(
       withCommand(commandFor(target, behavior))({
         ...model,
         follow: {
@@ -204,7 +228,10 @@ export const scrollToHandler =
 export const restoreHandler =
   (anchor: Anchor, hide: boolean = false) =>
   (model: Model): Model =>
-    hidingIf(hide)(
+    decidedBy(
+      { _tag: 'Restore', anchor },
+      hide,
+    )(
       withCommand({
         _tag: 'ScrollToKey',
         key: anchor.key,
@@ -222,13 +249,58 @@ export const restoreHandler =
 export const placedHandler =
   (seq: number) =>
   (model: Model): Model =>
-    model.placing === seq ? { ...model, placing: null } : model
+    model.placing?.seq === seq ? { ...model, placing: null } : model
+
+// Note [A page frozen while the list is placed]
+// ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+// A scroll to a row first aims with estimated heights, and the engine aims
+// again in the next frames, as the rows are measured. It gives that up
+// `MAX_NAVIGATE_MS` after the scroll by the clock, even when the page was
+// frozen all that time and no frame ran: the list then showed where the
+// estimates put it, with a row opened at out of view. So when the two frames
+// of a placement come late (`FROZEN_PLACING_MS`), the last scroll of ours is
+// decided once more, by the heights known now, before the list is shown.
+// Once: on a machine too slow for even that, a list shown a little off is
+// better than none.
+
+/**
+ * The hiding decision `seq` landed late: the last scroll of ours goes once
+ * more, still hidden, or the list is shown as by `placedHandler` when there is
+ * none to repeat (`Placing.scroll`) or its row was in view and left there
+ * (`aimedKey`)
+ */
+export const placedLateHandler =
+  (seq: number, now: number, aimedKey: string | null) =>
+  (model: Model): Model => {
+    const scroll = model.placing?.seq === seq ? model.placing.scroll : null
+    const again = (target: Target, behavior: Behavior): Model =>
+      withoutPlacingScroll(scrollToHandler(target, behavior, now, true)(model))
+    switch (scroll?._tag) {
+      case undefined:
+        return placedHandler(seq)(model)
+      case 'ScrollTo':
+        if (scroll.target._tag !== 'Key') {
+          return again(scroll.target, scroll.behavior)
+        } else if (scroll.target.key === aimedKey) {
+          // Wherever the row is now: in view is not yet where it goes
+          return again(
+            { ...scroll.target, onlyIfHidden: false },
+            scroll.behavior,
+          )
+        } else {
+          return placedHandler(seq)(model)
+        }
+      case 'Restore':
+        return withoutPlacingScroll(restoreHandler(scroll.anchor, true)(model))
+    }
+  }
 
 /**
  * The reader takes over: a scroll of ours stops where it is, and a list at
  * the end is free until it settles (at the end again, or not)
  */
-export const readerScrolledHandler = (model: Model): Model => {
+export const readerScrolledHandler = (current: Model): Model => {
+  const model = withoutPlacingScroll(current)
   switch (model.follow._tag) {
     case 'Navigating':
     case 'Restoring':
@@ -239,7 +311,8 @@ export const readerScrolledHandler = (model: Model): Model => {
     case 'AtEnd':
       return { ...model, follow: { _tag: 'Free', anchor: null } }
     case 'Free':
-      // Already the reader's: the same model, so nothing renders again
+      // Already the reader's: the same model (unless a placement was still
+      // to be repeated), so nothing renders again
       return model
   }
 }
@@ -334,7 +407,10 @@ export const itemsChangedHandler =
     if ((change.prepended > 0 || change.removed > 0) && held !== null) {
       return withCommand(reaimCommand(model, held))(model)
     } else if (change.appended > 0 && model.follow._tag === 'AtEnd') {
-      return { ...model, follow: { _tag: 'Free', anchor: change.anchor } }
+      return withoutPlacingScroll({
+        ...model,
+        follow: { _tag: 'Free', anchor: change.anchor },
+      })
     } else {
       return model
     }
@@ -378,6 +454,11 @@ export const update =
         return [restoreHandler(msg.anchor, msg.hide)(model), Cmd.none()]
       case 'Placed':
         return [placedHandler(msg.seq)(model), Cmd.none()]
+      case 'PlacedLate':
+        return [
+          placedLateHandler(msg.seq, msg.now, msg.aimedKey)(model),
+          Cmd.none(),
+        ]
       case 'EdgeShown':
         // The owner's to act on
         return [model, Cmd.none()]

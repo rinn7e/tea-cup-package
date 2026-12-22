@@ -256,22 +256,53 @@ export const feedConfig: Config = {
 // Model
 // -------------------------------------------
 
+// A scroll that puts the list in place, as it was asked for
+export type PlacingScroll =
+  | { _tag: 'ScrollTo'; target: Target; behavior: Behavior }
+  | { _tag: 'Restore'; anchor: Anchor }
+
+export const PlacingScrollEq: EqClass.Eq<PlacingScroll> = {
+  equals: (a, b) => {
+    if (a._tag === 'ScrollTo' && b._tag === 'ScrollTo') {
+      return TargetEq.equals(a.target, b.target) && a.behavior === b.behavior
+    } else if (a._tag === 'Restore' && b._tag === 'Restore') {
+      return AnchorEq.equals(a.anchor, b.anchor)
+    } else {
+      return false
+    }
+  },
+}
+
+export type Placing = {
+  // Of the decision that hid the list. Only that decision's `Placed` shows it
+  // again, so a newer hiding decision keeps the list hidden until it lands
+  // too.
+  seq: number
+  // The last scroll of ours since, to decide once more if the frames come late
+  // (`PlacedLate`); null when it was already, or when the position is no
+  // longer ours (the reader's input, rows added to a list at its end)
+  scroll: PlacingScroll | null
+}
+
+export const PlacingEq: EqClass.Eq<Placing> = EqClass.struct({
+  seq: N.Eq,
+  scroll: NullableEq(PlacingScrollEq),
+})
+
 export type Model = {
   follow: Follow
   geometry: Geometry | null
   pendingAdjust: PendingAdjust | null
   // The list is hidden (`opacity-0`, the owner's loader on top) while an
-  // instant scroll of ours puts it in place: `seq` of the decision that hid
-  // it. Only that decision's `Placed` shows it again, so a newer hiding
-  // decision keeps the list hidden until it lands too.
-  placing: number | null
+  // instant scroll of ours puts it in place
+  placing: Placing | null
 }
 
 export const ModelEq: EqClass.Eq<Model> = EqClass.struct({
   follow: FollowEq,
   geometry: NullableEq(GeometryEq),
   pendingAdjust: NullableEq(PendingAdjustEq),
-  placing: NullableEq(N.Eq),
+  placing: NullableEq(PlacingEq),
 })
 
 // -------------------------------------------
@@ -352,6 +383,11 @@ export type Msg =
   // The view applied the hiding decision `seq` and a frame painted the list
   // there: the list is shown again, unless a newer decision hid it
   | { _tag: 'Placed'; seq: number }
+  // The same two frames, come so late that the engine may have given up the
+  // scroll (Note [A page frozen while the list is placed] in `update.ts`)
+  // `aimedKey`: the row the view aimed at last, null when it was in view and
+  // left where it was
+  | { _tag: 'PlacedLate'; seq: number; now: number; aimedKey: string | null }
   // The header (`Start`) or the footer (`End`) came into view, or is still
   // in view after the rows changed: for the owner (it loads more rows
   // there). Nothing for the container to decide.

@@ -53,6 +53,7 @@ import {
   PendingAdjustEq,
 } from './type'
 import {
+  FROZEN_PLACING_MS,
   adjustOnItemResize,
   heldKey,
   isNavigating,
@@ -429,6 +430,8 @@ export const ScrollContainer = (props: Props) => {
   const settlesRef = useRef(0)
   // The decision `step` applied, until the owner's model echoes it
   const echoRef = useRef<PendingAdjust | null>(null)
+  // The messages of the `step` under way, null outside one
+  const steppedRef = useRef<Msg[] | null>(null)
   // Whether the reader's input was reported since the last settle: once per
   // gesture, not for every wheel event
   const readerReportedRef = useRef(false)
@@ -576,7 +579,7 @@ export const ScrollContainer = (props: Props) => {
     } else {
       appliedRef.current = pending
       echoRef.current = null
-      if (model.placing === pending.seq) appliedHidingRef.current = true
+      if (model.placing?.seq === pending.seq) appliedHidingRef.current = true
       apply(pending.command)
     }
   }
@@ -586,9 +589,21 @@ export const ScrollContainer = (props: Props) => {
     if (next !== modelRef.current) {
       const decided = next.pendingAdjust !== modelRef.current.pendingAdjust
       modelRef.current = next
-      applyPending(next)
-      if (decided) echoRef.current = next.pendingAdjust
-      propsRef.current.dispatch(msg)
+      // Applying can settle the list at once, a step of its own: the owner
+      // gets both once applied, the settle after the message it settles
+      const isOutermost = steppedRef.current === null
+      const stepped = steppedRef.current ?? []
+      steppedRef.current = stepped
+      stepped.push(msg)
+      try {
+        applyPending(next)
+        if (decided) echoRef.current = next.pendingAdjust
+      } finally {
+        if (isOutermost) {
+          steppedRef.current = null
+          stepped.forEach((sent) => propsRef.current.dispatch(sent))
+        }
+      }
     }
   }
 
@@ -755,21 +770,34 @@ export const ScrollContainer = (props: Props) => {
   }
 
   // The hiding decision `seq` is applied: the list is shown again once a
-  // frame painted it there (the first frame can come before that paint)
+  // frame painted it there (the first frame can come before that paint), or
+  // scrolls once more when that took too long (Note [A page frozen while the
+  // list is placed] in `update.ts`)
   const waitPlaced = (seq: number) => {
     cancelPlacingWait()
+    const startedAt = performance.now()
     const wait = { seq, frame: 0 }
     wait.frame = requestAnimationFrame(() => {
       wait.frame = requestAnimationFrame(() => {
         placingWaitRef.current = null
-        placed(seq)
+        const isLate = performance.now() - startedAt > FROZEN_PLACING_MS
+        placed(
+          isLate
+            ? {
+                _tag: 'PlacedLate',
+                seq,
+                now: Date.now(),
+                aimedKey: aimRef.current?.key ?? null,
+              }
+            : { _tag: 'Placed', seq },
+        )
       })
     })
     placingWaitRef.current = wait
   }
 
-  const placed = (seq: number) => {
-    step({ _tag: 'Placed', seq })
+  const placed = (msg: Msg) => {
+    step(msg)
     const engine = engineRef.current
     if (engine && !isPlacing(modelRef.current)) {
       // Where it landed is the reader's position now
@@ -1160,7 +1188,7 @@ export const ScrollContainer = (props: Props) => {
     applyPending(modelRef.current)
     // A hiding decision applied, or one this view hasn't waited for yet (a
     // list shown again while it was placed): show the list once it is there
-    const placing = modelRef.current.placing
+    const placing = modelRef.current.placing?.seq ?? null
     if (placing === null) {
       cancelPlacingWait()
     } else if (
@@ -1188,7 +1216,13 @@ export const ScrollContainer = (props: Props) => {
   }, [])
 
   const readerScrolled = (input: 'wheel' | 'touch' | 'key' | 'pointer') => {
-    if (modelRef.current.follow._tag !== 'Free') {
+    const { follow, placing } = modelRef.current
+    // A settled list still placed forgets its scroll at once: the late frame
+    // that decides it again can come before the owner's model is rendered
+    if (
+      follow._tag !== 'Free' ||
+      (placing !== null && placing.scroll !== null)
+    ) {
       readerReportedRef.current = true
       step({ _tag: 'ReaderScrolled', input })
       // At the end, a wheel or a touch may move nothing: the settle then
