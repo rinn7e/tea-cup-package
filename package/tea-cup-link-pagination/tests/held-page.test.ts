@@ -19,6 +19,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
+//
 // A page of older or newer items that arrives while the reader moves the list
 // (from their scroll input until the list comes to rest) waits, and goes in
 // once the list is at rest (`Model.heldPages`). Because of iOS: rows added
@@ -99,6 +100,7 @@ const olderPage: Msg<Item, never, never> = {
   _tag: 'GetMorePrevDataFromApiResponse',
   dataSourceId,
   overallDataBeforeCache: loaded,
+  cacheRows: [],
   result: E.right([{ id: 'a' }]),
 }
 

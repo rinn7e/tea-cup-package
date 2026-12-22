@@ -81,7 +81,7 @@ describe('a finished scroll', () => {
     })(setSelectedKey(key)(m))[0]
   const isPlacing = (m: Model<Item>) =>
     ScrollContainer.isPlacing(m.scrollContainer)
-  const seqOf = (m: Model<Item>) => m.scrollContainer.placing!
+  const seqOf = (m: Model<Item>) => m.scrollContainer.placing!.seq
 
   it('hides the list until the scroll that hid it is placed', () => {
     const hidden = openAt('target')

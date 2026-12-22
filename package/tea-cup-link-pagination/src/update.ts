@@ -226,6 +226,7 @@ export const update =
           msg.overallDataBeforeCache,
           msg.result,
           model,
+          msg.cacheRows,
         )
         return [m, cmd, null]
       }
@@ -265,6 +266,7 @@ export const update =
           msg.overallDataBeforeCache,
           msg.result,
           model,
+          msg.cacheRows,
         )
         return [m, cmd, null]
       }

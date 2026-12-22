@@ -37,6 +37,7 @@ import { type SortedUniqueArray } from '@rinn7e/tea-cup-prelude/type/sorted-uniq
 import * as ScrollContainer from '@rinn7e/tea-cup-scroll-container'
 import * as A from 'fp-ts/Array'
 import * as E from 'fp-ts/Either'
+import * as O from 'fp-ts/Option'
 import type * as TE from 'fp-ts/TaskEither'
 import { identity, pipe } from 'fp-ts/function'
 import { Cmd } from 'tea-cup-fp'
@@ -747,6 +748,65 @@ export const addToNextOverallDataHandler = <Item, Parent, ItemMsg>(
   }
 }
 
+// The rows the cache leg of a page added that its API answer doesn't hold
+// leave the list: the device caches a scattered subset of the list, so its
+// page reaches further than the server's. Kept, the oldest of them was the
+// next page's cursor, and the rows between it and the API's last row were
+// never asked for. Rows on screen before the cache leg stay,
+// and so does a row a live update moved meanwhile (its place in the order
+// changed) to this side of the page's far end: the page could not hold it,
+// and it is no cursor past the page. A row changed in place (an unseen
+// count, a body loading) or moved past the far end leaves like the others.
+const dropUnconfirmedCacheRows = <Item, Parent, ItemMsg>(
+  config: LogicConfig<Item, Parent, ItemMsg>,
+  end: 'prev' | 'next',
+  model: Model<Item>,
+  overallDataBeforeCache: Item[],
+  cacheRows: Item[],
+  incomingData: Item[],
+): Model<Item> => {
+  const isIn = (items: Item[]) => (item: Item) =>
+    pipe(items, A.elem(keyEq(config))(item))
+  const unconfirmed = pipe(
+    cacheRows,
+    A.filter(
+      (row) => !isIn(overallDataBeforeCache)(row) && !isIn(incomingData)(row),
+    ),
+  )
+  if (unconfirmed.length === 0) return model
+  // The row of the page furthest along its end: the API's, or, with an empty
+  // answer, the cursor row
+  const sorted = pipe(
+    incomingData.length === 0 ? overallDataBeforeCache : incomingData,
+    A.sort(config.ord),
+  )
+  const farEnd = end === 'prev' ? A.last(sorted) : A.head(sorted)
+  const isNearSide = (item: Item): boolean =>
+    farEnd._tag === 'Some' &&
+    (end === 'prev'
+      ? config.ord.compare(item, farEnd.value) < 0
+      : config.ord.compare(item, farEnd.value) > 0)
+  const leaves = (item: Item): boolean =>
+    pipe(
+      unconfirmed,
+      A.findFirst((row) => keyEq(config).equals(row, item)),
+      O.match(
+        () => false,
+        (row) => config.ord.compare(item, row) === 0 || !isNearSide(item),
+      ),
+    )
+  return {
+    ...model,
+    mode: {
+      ...model.mode,
+      overallData: pipe(
+        model.mode.overallData,
+        SUA.filter((item: Item) => !leaves(item)),
+      ),
+    },
+  }
+}
+
 // Whether a load of the end can start.
 const canLoad = (edge: Edge): boolean =>
   edge._tag === 'Idle' || edge._tag === 'Failed'
@@ -833,6 +893,8 @@ export const getMorePrevDataFromApiResponseHandler = <
   overallDataBeforeCache: Item[],
   result: E.Either<HttpErrorString, Item[]>,
   m: Model<Item>,
+  // The rows this page's cache leg added
+  cacheRows: Item[],
 ): [Model<Item>, Cmd<Msg<Item, ItemMsg, Route>>] => {
   if (m.mode.dataSourceId === dataSourceId) {
     if (result._tag === 'Left') {
@@ -854,7 +916,14 @@ export const getMorePrevDataFromApiResponseHandler = <
       const incomingData = result.right
       const newModel = addToPrevOverallDataHandler<Item, Parent, ItemMsg>(
         config,
-        m,
+        dropUnconfirmedCacheRows(
+          config,
+          'prev',
+          m,
+          overallDataBeforeCache,
+          cacheRows,
+          incomingData,
+        ),
         incomingData,
       )
 
@@ -968,6 +1037,8 @@ export const getMoreNextDataFromApiResponseHandler = <
   overallDataBeforeCache: Item[],
   result: E.Either<HttpErrorString, Item[]>,
   m: Model<Item>,
+  // The rows this page's cache leg added
+  cacheRows: Item[],
 ): [Model<Item>, Cmd<Msg<Item, ItemMsg, Route>>] => {
   if (m.mode.dataSourceId === dataSourceId) {
     if (result._tag === 'Left') {
@@ -989,7 +1060,14 @@ export const getMoreNextDataFromApiResponseHandler = <
       const incomingData = result.right
       const newModel = addToNextOverallDataHandler<Item, Parent, ItemMsg>(
         config,
-        m,
+        dropUnconfirmedCacheRows(
+          config,
+          'next',
+          m,
+          overallDataBeforeCache,
+          cacheRows,
+          incomingData,
+        ),
         incomingData,
       )
 
@@ -1078,6 +1156,7 @@ export const getMorePrevDataFromApiCmd = <Item, ItemMsg, Route>(
         _tag: 'GetMorePrevDataFromApiResponse',
         dataSourceId,
         overallDataBeforeCache,
+        cacheRows: cacheData,
         result,
       }) satisfies Msg<Item, ItemMsg, Route>,
   )
@@ -1133,6 +1212,7 @@ export const getMoreNextDataFromApiCmd = <Item, ItemMsg, Route>(
         _tag: 'GetMoreNextDataFromApiResponse',
         dataSourceId,
         overallDataBeforeCache,
+        cacheRows: cacheData,
         result,
       }) satisfies Msg<Item, ItemMsg, Route>,
   )

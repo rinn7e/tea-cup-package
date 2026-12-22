@@ -521,6 +521,9 @@ export type Msg<Item, ItemMsg, Route> =
       _tag: 'GetMorePrevDataFromApiResponse'
       dataSourceId: string
       overallDataBeforeCache: Item[]
+      // The rows the cache leg of this page added. Those the API answer
+      // doesn't confirm leave the list with it
+      cacheRows: Item[]
       result: E.Either<HttpErrorString, Item[]>
     }
   | { _tag: 'GetMoreNextData' }
@@ -534,6 +537,9 @@ export type Msg<Item, ItemMsg, Route> =
       _tag: 'GetMoreNextDataFromApiResponse'
       dataSourceId: string
       overallDataBeforeCache: Item[]
+      // The rows the cache leg of this page added. Those the API answer
+      // doesn't confirm leave the list with it
+      cacheRows: Item[]
       result: E.Either<HttpErrorString, Item[]>
     }
   // --------------------------------------------

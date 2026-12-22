@@ -19,6 +19,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE. */
+//
 // Each end of a list (older and newer items) has one loading state, `Edge`:
 // `Idle`, `Loading`, `Failed` or `Exhausted`. A load starts from `Idle` or
 // `Failed`, so a failed load can be retried. Before, a failed older or newer
@@ -184,6 +185,7 @@ describe('a load of an end that answers', () => {
       loaded,
       E.left(mkHttpError('offline')),
       model(loading, idle),
+      [],
     )
     expect(afterPrev.mode.prev).toEqual(failed)
     expect(getMorePrevDataHandler(true, afterPrev)[0].mode.prev).toEqual(
@@ -196,6 +198,7 @@ describe('a load of an end that answers', () => {
       loaded,
       E.left(mkHttpError('offline')),
       model(idle, loading),
+      [],
     )
     expect(afterNext.mode.next).toEqual(failed)
   })
@@ -207,6 +210,7 @@ describe('a load of an end that answers', () => {
       loaded,
       E.right([{ id: 'd' }]),
       model(loading, idle),
+      [],
     )
     expect(afterPrev.mode.prev).toEqual(idle)
     expect(afterPrev.mode.overallData.value.map((i) => i.id)).toEqual([
@@ -223,6 +227,7 @@ describe('a load of an end that answers', () => {
       loaded,
       E.right([{ id: 'c' }]),
       model(loading, idle),
+      [],
     )
     expect(afterPrev.mode.prev).toEqual(exhausted)
 
@@ -232,6 +237,7 @@ describe('a load of an end that answers', () => {
       loaded,
       E.right([]),
       model(idle, loading),
+      [],
     )
     expect(afterNext.mode.next).toEqual(exhausted)
   })
@@ -373,6 +379,7 @@ describe("the first page's API answer and a load in flight", () => {
       loaded,
       E.right([{ id: 'a' }]),
       answered,
+      [],
     )
     expect(afterLoad.mode.next).toEqual(exhausted)
     const [afterFailure] = getMoreNextDataFromApiResponseHandler(
@@ -381,7 +388,59 @@ describe("the first page's API answer and a load in flight", () => {
       loaded,
       E.left(mkHttpError('offline')),
       answered,
+      [],
     )
     expect(afterFailure.mode.next).toEqual(exhausted)
+  })
+})
+
+// A row whose place (`t`) can change under its key (`id`), when a live update
+// moves it
+type Row = { id: string; t: number }
+const rowConfig = {
+  refs: mkRefs(),
+  isReversed: true,
+  ord: {
+    equals: (a: Row, b: Row) => a.id === b.id,
+    compare: (a: Row, b: Row) => a.t - b.t || S.Ord.compare(a.id, b.id),
+  },
+  uniqueKeyField: (row: Row) => row.id,
+} as unknown as LogicConfig<Row, unknown, never>
+const rowModel = (rows: Row[]): Model<Row> => ({
+  mode: {
+    ...defaultMode<Row>(),
+    dataSourceId,
+    initial: { _tag: 'Loaded' },
+    overallData: SUA.fromArray(rowConfig.ord, rowConfig.ord)(rows),
+    prev: idle,
+    next: loading,
+  },
+  flash: null,
+  initialScroll: { _tag: 'Done' },
+  scrollContainer: ScrollContainer.init(),
+})
+
+describe('a newer page whose cache leg added a row the API answer skips', () => {
+  const onScreen = { id: 'a', t: 5 }
+  const cached = { id: 'x', t: 1 }
+  const answer = (x: Row) =>
+    getMoreNextDataFromApiResponseHandler(
+      rowConfig,
+      dataSourceId,
+      [onScreen],
+      E.right([
+        { id: 'n', t: 3 },
+        { id: 'm', t: 4 },
+      ]),
+      rowModel([onScreen, x]),
+      [cached],
+    )[0].mode.overallData.value.map((row) => row.id)
+
+  it('drops it when it is still where the cache put it', () => {
+    expect(answer(cached)).toEqual(['n', 'm', 'a'])
+  })
+
+  it('keeps it when a live update moved it past the page', () => {
+    expect(answer({ id: 'x', t: 10 })).toEqual(['n', 'm', 'a', 'x'])
   })
 })
