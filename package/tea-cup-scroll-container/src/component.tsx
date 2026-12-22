@@ -418,6 +418,15 @@ export const ScrollContainer = (props: Props) => {
   // The settle owed when no scroll may come to report one (see
   // `settleIfStill`)
   const settleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The settle a decision that moved the list still owes (`showState`):
+  // `scroll` when the browser animates it (its end settles), `write` when the
+  // element was set at once (instant), where the engine's next report at rest
+  // settles it: that report can come before the late scroll event of the
+  // write, which the engine then drops as a repeat, so no end of a scroll
+  // ever follows it
+  const settleOwedRef = useRef<'none' | 'scroll' | 'write'>('none')
+  // How many times the position settled (`showState`)
+  const settlesRef = useRef(0)
   // The decision `step` applied, until the owner's model echoes it
   const echoRef = useRef<PendingAdjust | null>(null)
   // Whether the reader's input was reported since the last settle: once per
@@ -444,6 +453,11 @@ export const ScrollContainer = (props: Props) => {
   )
   const viewportHeightRef = useRef<number | null>(null)
   const wasScrollingRef = useRef(false)
+  // Tells the engine the scroll element's offset, as a scroll event does
+  // (`onViewportHeight`)
+  const reportOffsetRef = useRef<
+    ((offset: number, isScrolling: boolean) => void) | null
+  >(null)
   // `layoutSignature` of what the last render drew
   const drawnSignatureRef = useRef('')
   const keysRef = useRef<string[]>([])
@@ -528,7 +542,16 @@ export const ScrollContainer = (props: Props) => {
         },
       )
       // No scroll will settle: the position is at rest where it is
-      if (!moved) settle(engine, container)
+      if (moved) {
+        settleOwedRef.current =
+          command._tag === 'ScrollBy' ||
+          (command._tag !== 'Cancel' && command.behavior === 'instant')
+            ? 'write'
+            : 'scroll'
+        showState()
+      } else {
+        settle(engine, container)
+      }
     }
   }
 
@@ -569,8 +592,39 @@ export const ScrollContainer = (props: Props) => {
     }
   }
 
+  // The position's state on the scroll element, for code outside the program
+  // that must wait for the list to come to rest (an end-to-end test, instead
+  // of a guessed delay): `data-state` is `moving` while a scroll is in
+  // progress, a settle is owed, the list is placed, rows wait to be measured
+  // or the engine's layout is not drawn yet (rows measured, their draw still
+  // to come: the DOM has the old heights), and `rest` otherwise. `rest` is
+  // the view's own state: the engine can still aim a scroll of ours it holds
+  // (it keeps aiming for a while after it landed), which rows added cancel.
+  // `data-settles` counts the settles, so a wait can tell the settle after its
+  // own action from an earlier one. Written to the element, not rendered: a
+  // scroll draws nothing again.
+  const showState = () => {
+    const engine = engineRef.current
+    const container = elementRef.current
+    if (engine && container) {
+      const moving =
+        settleOwedRef.current !== 'none' ||
+        engine.isScrolling ||
+        settleTimerRef.current !== null ||
+        isPlacing(modelRef.current) ||
+        toMeasureRef.current.size > 0 ||
+        layoutSignature(engine) !== drawnSignatureRef.current
+      container.dataset.state = moving ? 'moving' : 'rest'
+      container.dataset.settles = String(settlesRef.current)
+    }
+  }
+
   const settle = (engine: Engine, container: HTMLDivElement) => {
     readerReportedRef.current = false
+    // Paid before the step: a decision it makes may owe a settle again (a
+    // scroll to the end that stopped on the way goes on)
+    settleOwedRef.current = 'none'
+    settlesRef.current += 1
     step({
       _tag: 'ScrollSettled',
       geometry: {
@@ -582,6 +636,7 @@ export const ScrollContainer = (props: Props) => {
       atEnd: engine.isAtEnd(2),
       now: Date.now(),
     })
+    showState()
   }
 
   // Settle in `ms` unless a scroll is in progress then (its end settles):
@@ -596,7 +651,9 @@ export const ScrollContainer = (props: Props) => {
       if (engine && container && !engine.isScrolling) {
         settle(engine, container)
       }
+      showState()
     }, ms)
+    showState()
   }
 
   // Whether the area of `edge` (the header, the footer) is in the view, by
@@ -664,12 +721,29 @@ export const ScrollContainer = (props: Props) => {
     }
   }
 
-  // The engine read a scroll event (`scrolled`), or the end of a scroll
-  const onOffset = (scrolled: boolean) => {
+  // The engine read a scroll event (`scrolled`), or the end of a scroll;
+  // `settledNow`: the engine's handling of this report already settled (the
+  // end of a scroll), so a write owed now is one that settle just made
+  const onOffset = (scrolled: boolean, settledNow: boolean) => {
     const engine = engineRef.current
+    const container = elementRef.current
     if (engine) {
       if (scrolled) reportAnchor(engine)
       refreshView(false)
+      if (
+        settleOwedRef.current === 'write' &&
+        !settledNow &&
+        !engine.isScrolling &&
+        container
+      ) {
+        // An instant write of ours made before this report, and the engine
+        // at rest where it put the list (`settleOwedRef`). A write the settle
+        // of this very report made has not moved anything yet: its own
+        // report settles it
+        settle(engine, container)
+      } else {
+        showState()
+      }
     }
   }
 
@@ -703,6 +777,7 @@ export const ScrollContainer = (props: Props) => {
       rerender()
       refreshView(false)
     }
+    showState()
   }
 
   // The padding a scroll to a row aims with, its offset held inside the row
@@ -759,6 +834,7 @@ export const ScrollContainer = (props: Props) => {
     }
     // Inside a commit, its last layout effect follows the view
     if (!inCommitRef.current) refreshView(false)
+    showState()
   }
 
   // The scroll element's own top padding can change without the header or
@@ -782,6 +858,24 @@ export const ScrollContainer = (props: Props) => {
     const prev = viewportHeightRef.current
     viewportHeightRef.current = height
     if (prev !== null && prev !== height) {
+      // WebKit can move the scroll element on a resize (keeping its bottom in
+      // view) and fire no scroll event for it, and the engine knows its offset
+      // only from those: it learns this one as it would from the event, so
+      // the decision below (and every later one) reads where the view is. Left
+      // stale, a scroll to the end the element is already at "moves", fires
+      // nothing, and never settles.
+      const container = elementRef.current
+      const engine = engineRef.current
+      if (
+        container &&
+        engine &&
+        Math.abs(container.scrollTop - (engine.scrollOffset ?? 0)) >= 1
+      ) {
+        // As the real event would: the engine's scrolling state is kept, and
+        // an aim it still holds may end on this move (the real event ends it
+        // too)
+        reportOffsetRef.current?.(container.scrollTop, engine.isScrolling)
+      }
       step({ _tag: 'ViewportResized', prev, next: height })
     }
   }
@@ -805,11 +899,15 @@ export const ScrollContainer = (props: Props) => {
     scrollToFn: elementScroll,
     // Each scroll event (`isScrolling`), and the end of a scroll, read by the
     // engine first: its offset and range are this scroll's
-    observeElementOffset: (instance, cb) =>
-      observeElementOffset(instance, (offset, isScrolling) => {
+    observeElementOffset: (instance, cb) => {
+      const report = (offset: number, isScrolling: boolean) => {
+        const settles = settlesRef.current
         cb(offset, isScrolling)
-        onOffset(isScrolling)
-      }),
+        onOffset(isScrolling, settlesRef.current !== settles)
+      }
+      reportOffsetRef.current = report
+      return observeElementOffset(instance, report)
+    },
     // The viewport's height is decided in the engine's own resize callback,
     // which runs before paint
     observeElementRect: (instance, cb) =>
@@ -1034,6 +1132,13 @@ export const ScrollContainer = (props: Props) => {
     const rowsChanged = change.prepended + change.appended + change.removed > 0
     if (rowsChanged) {
       step({ _tag: 'ItemsChanged', ...change, anchor: anchorAtTop(engine) })
+      // The engine keeps aiming a scroll of ours at its target for a while
+      // after it landed (rows still measuring), and its target moves with the
+      // rows: a row added at the end within that time pulled a list that
+      // landed at its end down to the new end. With no scroll of ours in
+      // flight any more, the position is the reader's, and rows added never
+      // move it (`itemsChangedHandler`).
+      if (!isNavigating(modelRef.current)) engine.cancelScroll()
     }
     // Rows added: measured right away (drawn in the next commit, before
     // paint)
@@ -1067,6 +1172,7 @@ export const ScrollContainer = (props: Props) => {
     appliedHidingRef.current = false
     inCommitRef.current = false
     refreshView(rowsChanged)
+    showState()
   })
 
   // The reader takes over from a scroll of ours (a key goes to the document:
