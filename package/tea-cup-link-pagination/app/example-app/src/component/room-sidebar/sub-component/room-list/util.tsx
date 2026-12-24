@@ -13,7 +13,7 @@ import {
 } from './type'
 
 // ---------------------------------------------------------------
-// Static Canonical Logic Config (CF Pattern)
+// Static Canonical Logic Config
 // ---------------------------------------------------------------
 
 export const logicConfig: LinkPagination.LogicConfig<
